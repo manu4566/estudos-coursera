@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explorador interativo de anatomia humana: clique nas estruturas do corpo e do encéfalo para estudar função, aspectos clínicos e dados de referência.">
+  <title>Atlas de Anatomia | Explorador interativo</title>
+  <style>
+{{STYLES}}
+  </style>
+</head>
+<body>
+  <a class="pular" href="#painel">Ir para o painel de informações</a>
+
+  <div class="app">
+    <header class="topo">
+      <div class="marca">
+        <p class="marca-rotulo">Atlas</p>
+        <h1>Anatomia Humana</h1>
+      </div>
+
+      <div class="controles">
+        <div class="segmento" role="group" aria-label="Vista da ilustração">
+          <button type="button" id="btn-corpo" aria-pressed="true">Corpo</button>
+          <button type="button" id="btn-encefalo" aria-pressed="false">Encéfalo</button>
+        </div>
+        <button type="button" id="btn-som" class="som" aria-pressed="true">
+          <span class="som-rotulo">Som</span>
+          <span class="som-estado" id="som-estado">ligado</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="area">
+      <aside class="indice" aria-label="Índice de estruturas">
+        <div class="indice-topo">
+          <label class="rotulo-campo" for="busca">Buscar estrutura</label>
+          <input id="busca" class="campo" type="search" placeholder="Ex.: coração, hipocampo, rim" autocomplete="off">
+          <div class="filtros" id="filtros" role="group" aria-label="Filtrar por sistema"></div>
+        </div>
+        <div class="lista" id="lista"></div>
+      </aside>
+
+      <main class="palco" aria-label="Ilustração anatômica">
+        <div class="vista" id="vista-corpo" aria-hidden="true">
+{{SVG_CORPO}}
+        </div>
+        <div class="vista" id="vista-encefalo" aria-hidden="true">
+{{SVG_ENCEFALO}}
+        </div>
+
+        <p class="dica" id="dica">Passe o mouse para identificar. Clique para estudar.</p>
+        <div class="dica-tooltip" id="tooltip" role="presentation" hidden>
+          <span class="tooltip-nome" id="tooltip-nome"></span>
+          <span class="tooltip-sistema" id="tooltip-sistema"></span>
+        </div>
+      </main>
+
+      <section class="painel" id="painel" aria-label="Informações da estrutura" tabindex="-1">
+        <!-- Conteúdo montado pelo JavaScript -->
+      </section>
+    </div>
+
+    <footer class="creditos">
+      <p>
+        Ilustrações do pacote
+        <a href="https://github.com/gxa/anatomogram" target="_blank" rel="noopener">Anatomogram</a>
+        (Expression Atlas, EMBL-EBI), licença Apache-2.0. Arte do corpo: Sjef e Kevin Redon, via Wikimedia Commons (CC0).
+        Ontologia UBERON. Conteúdo educativo; não substitui orientação médica.
+      </p>
+    </footer>
+  </div>
+
+  <p class="so-leitor" id="status" role="status" aria-live="polite"></p>
+
+  <script>
+{{DATA}}
+  </script>
+  <script>
+{{AUDIO}}
+  </script>
+  <script>
+{{APP}}
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Imagem de exemplo">
+  <rect width="800" height="500" fill="#dfe9d8"/>
+  <circle cx="400" cy="220" r="70" fill="#2f6b4f" opacity="0.25"/>
+  <path d="M400 290 V170 M400 230 C360 220 350 190 345 170 C380 175 395 195 400 230 M400 215 C440 205 450 175 455 155 C420 160 405 180 400 215" stroke="#2f6b4f" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <text x="400" y="400" text-anchor="middle" font-family="Arial, sans-serif" font-size="32" fill="#2f6b4f">Imagem aqui</text>
+</svg>

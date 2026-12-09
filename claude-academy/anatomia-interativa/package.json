@@ -1,0 +1,15 @@
+{
+  "name": "anatomia-interativa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Explorador interativo de anatomia humana, feito como teste no Claude Academy.",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "@ebi-gene-expression-group/anatomogram": "^2.4.0"
+  },
+  "devDependencies": {
+    "svgo": "^4.1.0"
+  }
+}

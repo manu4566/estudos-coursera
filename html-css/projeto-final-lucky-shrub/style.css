@@ -1,0 +1,264 @@
+/* Paleta inspirada na natureza e nas cores do logo */
+:root {
+  --verde-escuro: #1b3a2b;   /* cabeçalho e rodapé */
+  --verde-folha: #2f6b4f;    /* menu e títulos */
+  --verde-claro: #dfe9d8;    /* seções de destaque */
+  --creme: #f6f2e9;          /* fundo da página */
+  --terracota: #b33434;      /* destaque (vermelho do logo) */
+  --logo-claro: #ebe7f0;     /* cor do logo branco */
+  --texto: #24312b;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--texto);
+  background-color: var(--creme);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* Cabeçalho */
+.cabecalho {
+  background-color: var(--verde-escuro);
+  padding: 1.5rem;
+}
+
+.cabecalho a {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.logo {
+  height: 8rem;
+}
+
+/* Menu: Flexbox em linha, fixo no topo ao rolar */
+.menu {
+  background-color: var(--verde-folha);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.menu ul {
+  display: flex;
+  justify-content: space-around;
+  list-style: none;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+}
+
+.menu a {
+  display: block;
+  padding: 0.75rem 1rem;
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  border-bottom: 0.2rem solid transparent;
+  transition: border-color 0.3s ease, color 0.3s ease;
+}
+
+/* Estado interativo: passar o mouse, focar com o teclado e página atual */
+.menu a:hover,
+.menu a:focus,
+.menu a[aria-current="page"] {
+  border-bottom-color: var(--logo-claro);
+}
+
+.menu a:focus-visible {
+  outline: 0.15rem solid white;
+  outline-offset: -0.25rem;
+}
+
+/* Banner */
+.banner {
+  background-color: var(--verde-folha);
+  color: white;
+  text-align: center;
+  padding: 5rem 1.5rem;
+}
+
+.banner h1 {
+  max-width: 45rem;
+  margin: 0 auto 1rem;
+  font-size: 2.5rem;
+  line-height: 1.2;
+}
+
+.banner p {
+  max-width: 36rem;
+  margin: 0 auto 2rem;
+  font-size: 1.125rem;
+}
+
+/* Banner das páginas internas, mais baixo */
+.banner-pagina {
+  padding: 2.5rem 1.5rem;
+}
+
+.banner-pagina h1 {
+  margin-bottom: 0;
+}
+
+.botao {
+  display: inline-block;
+  padding: 0.875rem 2rem;
+  background-color: var(--terracota);
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  border-radius: 0.5rem;
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.botao:hover,
+.botao:focus {
+  background-color: #8f2828;
+  transform: translateY(-0.125rem);
+}
+
+/* Seções */
+.secao {
+  padding: 4rem 1.5rem;
+}
+
+.secao h2 {
+  text-align: center;
+  font-size: 2rem;
+  color: var(--verde-escuro);
+  margin-bottom: 2rem;
+}
+
+/* Três colunas: Grid */
+.colunas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  max-width: 75rem;
+  margin: 0 auto;
+}
+
+/* Cartão: levanta suavemente ao passar o mouse */
+.coluna {
+  background-color: white;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.coluna:hover {
+  transform: translateY(-0.25rem);
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.15);
+}
+
+.coluna img {
+  width: 100%;
+  height: 13rem;
+  object-fit: cover;
+  margin-bottom: 1rem;
+}
+
+.coluna h2,
+.coluna h3 {
+  font-size: 1.375rem;
+  color: var(--verde-folha);
+  text-align: left;
+  margin: 0 1.25rem 0.5rem;
+}
+
+.coluna p {
+  margin: 0 1.25rem 1.5rem;
+}
+
+/* Páginas internas: história e contato */
+.texto-historia,
+.contato {
+  max-width: 42rem;
+  margin: 0 auto;
+}
+
+.texto-historia p {
+  margin-bottom: 1rem;
+}
+
+.contato {
+  font-style: normal;
+}
+
+.contato p {
+  margin-bottom: 0.5rem;
+}
+
+.contato a {
+  color: var(--terracota);
+  font-weight: bold;
+}
+
+/* Rodapé: duas colunas com Flexbox */
+.rodape {
+  display: flex;
+  align-items: center;
+  background-color: var(--verde-escuro);
+  color: var(--logo-claro);
+  padding: 1.5rem;
+}
+
+.rodape-logo,
+.rodape-texto {
+  flex: 1;
+}
+
+.rodape-texto {
+  text-align: right;
+}
+
+.logo-pequeno {
+  height: 4.5rem;
+}
+
+/* Telas menores */
+@media (max-width: 48rem) {
+  .colunas {
+    grid-template-columns: 1fr;
+  }
+
+  .menu ul {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .banner h1 {
+    font-size: 1.75rem;
+  }
+
+  .rodape {
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .rodape-texto {
+    text-align: center;
+  }
+}
+
+/* Acessibilidade: respeita quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
