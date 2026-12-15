@@ -43,6 +43,22 @@ O que pratiquei neste exercício:
 
 Anotações: [ANOTACOES.md](html-css/css-pares-impares/ANOTACOES.md)
 
+### React (Coursera)
+
+| Pasta | Conteúdo |
+|-------|----------|
+| [`react/customizing-example`](react/customizing-example) | App criado com Vite para praticar componentes, `export`/`import`, props e `children` num blog sobre tipografia |
+
+#### React: componentes, props e children
+
+O que pratiquei neste exercício:
+- Criar o app com Vite e dividir a interface em componentes (um por arquivo)
+- Usar `export default` e `import` para montar o `App.jsx`
+- Passar dados com props e conteúdo aninhado com `props.children`
+- Entender o que é prop drilling e como evitar (composição e Context)
+
+Anotações: [ANOTACOES.md](react/customizing-example/ANOTACOES.md)
+
 ### Claude Academy
 
 | Pasta | Conteúdo |
