@@ -1,9 +1,9 @@
-// Configuração do SVGO para otimizar os SVGs do Anatomogram.
+// SVGO configuration to optimize the Anatomogram SVGs.
 //
-// Regra principal: cleanupIds precisa ficar DESLIGADO. Os IDs UBERON
-// (ex.: UBERON_0000948 = coração) são o que usamos para encontrar cada
-// estrutura no JavaScript. Se o SVGO renomeasse ou apagasse os IDs,
-// o explorador deixaria de funcionar.
+// Main rule: cleanupIds must stay OFF. The UBERON IDs
+// (e.g. UBERON_0000948 = heart) are what we use to find each structure
+// in JavaScript. If SVGO renamed or removed the IDs, the explorer
+// would stop working.
 module.exports = {
   multipass: true,
   plugins: [
@@ -15,10 +15,10 @@ module.exports = {
         },
       },
     },
-    // O nome de cada estrutura vem do nosso data.js (em português),
-    // então os <title> em inglês só gerariam dicas nativas duplicadas.
+    // The name of each structure comes from our data.js (in Portuguese),
+    // so the English <title> elements would only create duplicate native tooltips.
     'removeTitle',
-    // O tamanho passa a ser controlado pelo CSS; o viewBox continua.
+    // Size is now controlled by CSS; the viewBox stays.
     'removeDimensions',
   ],
 };

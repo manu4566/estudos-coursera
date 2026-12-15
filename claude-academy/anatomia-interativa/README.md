@@ -45,7 +45,7 @@ anatomia-interativa/
 
 - **SVGs embutidos no HTML**, sem `fetch`. O arquivo funciona aberto direto do disco.
 - **IDs UBERON preservados.** São eles que ligam cada região da ilustração ao conteúdo. Por isso o SVGO roda com `cleanupIds: false`, e o build falha se algum ID se perder.
-- **IDs com prefixo.** Os dois SVGs vão para a mesma página e compartilham IDs (por exemplo `UBERON_0000956`). O build adiciona `corpo_` e `encefalo_`, inclusive nas referências dos `<use>`, para não haver conflito.
+- **IDs com prefixo.** Os dois SVGs vão para a mesma página e compartilham IDs (por exemplo `UBERON_0000956`). O build adiciona `body_` e `brain_`, inclusive nas referências dos `<use>`, para não haver conflito.
 - **Estruturas invisíveis por padrão.** Os SVGs originais vêm com `fill:none;stroke:none` em tudo. O JavaScript remove esses estilos, e o CSS aplica o preenchimento e o contorno padrão antes de qualquer outro estado (hover, seleção).
 - **Ordem de empilhamento por área.** Estruturas grandes ficam por baixo e as pequenas por cima, para um órgão pequeno dentro de outro continuar clicável.
 - **Cabeça no corpo.** Na vista do corpo, as regiões do cérebro têm poucos pixels. Só o encéfalo inteiro aparece ali, e os detalhes ficam na vista do encéfalo.

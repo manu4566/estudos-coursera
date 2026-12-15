@@ -1,16 +1,16 @@
-// Monta o index.html final: otimiza os dois SVGs e embute tudo
-// (SVGs, CSS e JavaScript) em um único arquivo, sem nenhum fetch.
+// Builds the final index.html: optimizes the two SVGs and inlines everything
+// (SVGs, CSS and JavaScript) into a single file, with no fetch at all.
 //
-// Uso: npm run build
+// Usage: npm run build
 
 const fs = require('fs');
 const path = require('path');
 const { optimize } = require('svgo');
 const config = require('./svgo.config.js');
 
-const raiz = __dirname;
-const pastaSvg = path.join(
-  raiz,
+const root = __dirname;
+const svgDir = path.join(
+  root,
   'node_modules',
   '@ebi-gene-expression-group',
   'anatomogram',
@@ -18,56 +18,56 @@ const pastaSvg = path.join(
   'svg'
 );
 
-const ler = (...partes) => fs.readFileSync(path.join(raiz, ...partes), 'utf8');
+const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8');
 
-// IDs que precisam sobreviver à otimização.
-const idsImportantes = (svg) =>
+// IDs that must survive the optimization.
+const importantIds = (svg) =>
   new Set(
     [...svg.matchAll(/\bid="((?:UBERON|CL)_\d+|LAYER_[A-Z]+)"/g)].map((m) => m[1])
   );
 
-// Otimiza um SVG e prefixa todos os IDs (os dois SVGs vão para o mesmo HTML
-// e compartilham IDs como UBERON_0000956; sem prefixo haveria conflito,
-// inclusive nos <use xlink:href="#...">).
-function preparar(arquivo, prefixo) {
-  const original = fs.readFileSync(path.join(pastaSvg, arquivo), 'utf8');
-  const otimizado = optimize(original, { path: arquivo, ...config }).data;
+// Optimizes an SVG and prefixes every ID (both SVGs go into the same HTML
+// and share IDs such as UBERON_0000956; without a prefix there would be a
+// conflict, including in the <use xlink:href="#..."> references).
+function prepare(file, prefix) {
+  const original = fs.readFileSync(path.join(svgDir, file), 'utf8');
+  const optimized = optimize(original, { path: file, ...config }).data;
 
-  const antes = idsImportantes(original);
-  const depois = idsImportantes(otimizado);
-  const perdidos = [...antes].filter((id) => !depois.has(id));
-  if (perdidos.length) {
+  const before = importantIds(original);
+  const after = importantIds(optimized);
+  const lost = [...before].filter((id) => !after.has(id));
+  if (lost.length) {
     throw new Error(
-      `${arquivo}: o SVGO removeu IDs importantes: ${perdidos.join(', ')}`
+      `${file}: SVGO removed important IDs: ${lost.join(', ')}`
     );
   }
 
-  const comPrefixo = otimizado
-    .replace(/\bid="([^"]+)"/g, (_, id) => `id="${prefixo}${id}"`)
-    .replace(/href="#([^"]+)"/g, (_, id) => `href="#${prefixo}${id}"`)
-    .replace(/url\(#([^)]+)\)/g, (_, id) => `url(#${prefixo}${id})`);
+  const prefixed = optimized
+    .replace(/\bid="([^"]+)"/g, (_, id) => `id="${prefix}${id}"`)
+    .replace(/href="#([^"]+)"/g, (_, id) => `href="#${prefix}${id}"`)
+    .replace(/url\(#([^)]+)\)/g, (_, id) => `url(#${prefix}${id})`);
 
   const kb = (n) => (n / 1024).toFixed(0) + ' KB';
   console.log(
-    `${arquivo}: ${kb(original.length)} -> ${kb(comPrefixo.length)} (${antes.size} IDs conferidos)`
+    `${file}: ${kb(original.length)} -> ${kb(prefixed.length)} (${before.size} IDs checked)`
   );
-  return comPrefixo;
+  return prefixed;
 }
 
-const svgCorpo = preparar('homo_sapiens.male.svg', 'corpo_');
-const svgEncefalo = preparar('homo_sapiens.brain.svg', 'encefalo_');
+const svgBody = prepare('homo_sapiens.male.svg', 'body_');
+const svgBrain = prepare('homo_sapiens.brain.svg', 'brain_');
 
-// Usamos função no replace para o "$" dentro dos arquivos não ser interpretado.
-const substituir = (texto, marcador, conteudo) =>
-  texto.replace(marcador, () => conteudo);
+// We use a function in replace so the "$" inside the files is not interpreted.
+const substitute = (text, marker, content) =>
+  text.replace(marker, () => content);
 
-let html = ler('src', 'template.html');
-html = substituir(html, '{{STYLES}}', ler('src', 'styles.css'));
-html = substituir(html, '{{SVG_CORPO}}', svgCorpo);
-html = substituir(html, '{{SVG_ENCEFALO}}', svgEncefalo);
-html = substituir(html, '{{DATA}}', ler('src', 'data.js'));
-html = substituir(html, '{{AUDIO}}', ler('src', 'audio.js'));
-html = substituir(html, '{{APP}}', ler('src', 'app.js'));
+let html = read('src', 'template.html');
+html = substitute(html, '{{STYLES}}', read('src', 'styles.css'));
+html = substitute(html, '{{SVG_BODY}}', svgBody);
+html = substitute(html, '{{SVG_BRAIN}}', svgBrain);
+html = substitute(html, '{{DATA}}', read('src', 'data.js'));
+html = substitute(html, '{{AUDIO}}', read('src', 'audio.js'));
+html = substitute(html, '{{APP}}', read('src', 'app.js'));
 
-fs.writeFileSync(path.join(raiz, 'index.html'), html);
-console.log(`index.html gerado: ${(html.length / 1024).toFixed(0)} KB`);
+fs.writeFileSync(path.join(root, 'index.html'), html);
+console.log(`index.html generated: ${(html.length / 1024).toFixed(0)} KB`);

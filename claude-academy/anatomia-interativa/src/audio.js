@@ -1,30 +1,30 @@
-// Feedback sonoro sintetizado com a Web Audio API (sem arquivos de áudio).
-// A ideia é que cada ação tenha "peso": uma batida grave curta somada a um
-// estalo seco, como tocar em madeira ou papel grosso. Os volumes são baixos.
+// Sound feedback synthesized with the Web Audio API (no audio files).
+// The idea is that each action has "weight": a short low thump plus a dry
+// click, like tapping on wood or thick paper. Volumes are low.
 
-const Som = (() => {
+const Sound = (() => {
   let ctx = null;
-  let mestre = null;
-  let ruidoBuffer = null;
-  let ligado = true;
-  let ultimoHover = 0;
-  let houveGesto = false;
+  let master = null;
+  let noiseBuffer = null;
+  let enabled = true;
+  let lastHover = 0;
+  let hadGesture = false;
 
   try {
-    ligado = localStorage.getItem('atlas-som') !== 'off';
+    enabled = localStorage.getItem('atlas-sound') !== 'off';
   } catch (e) {
-    /* armazenamento indisponível: segue ligado */
+    /* storage unavailable: stay enabled */
   }
 
-  // O navegador só libera áudio depois de um gesto do usuário (clique,
-  // toque ou tecla). Antes disso nenhum som é tocado e o contexto de áudio
-  // nem é criado, o que evita avisos no console.
-  for (const tipo of ['pointerdown', 'keydown', 'touchstart']) {
-    window.addEventListener(tipo, () => { houveGesto = true; }, { capture: true, passive: true });
+  // The browser only allows audio after a user gesture (click, touch or
+  // key). Before that no sound is played and the audio context is not even
+  // created, which avoids console warnings.
+  for (const type of ['pointerdown', 'keydown', 'touchstart']) {
+    window.addEventListener(type, () => { hadGesture = true; }, { capture: true, passive: true });
   }
 
-  function contexto() {
-    if (!ligado || !houveGesto) return null;
+  function getContext() {
+    if (!enabled || !hadGesture) return null;
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -34,137 +34,137 @@ const Som = (() => {
       compressor.threshold.value = -18;
       compressor.ratio.value = 4;
 
-      mestre = ctx.createGain();
-      mestre.gain.value = 0.6;
-      mestre.connect(compressor);
+      master = ctx.createGain();
+      master.gain.value = 0.6;
+      master.connect(compressor);
       compressor.connect(ctx.destination);
 
-      // 1 segundo de ruído branco, reaproveitado em todos os estalos
-      ruidoBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-      const dados = ruidoBuffer.getChannelData(0);
-      for (let i = 0; i < dados.length; i++) dados[i] = Math.random() * 2 - 1;
+      // 1 second of white noise, reused by every click
+      noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const samples = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
     }
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
   }
 
-  // Envelope: sobe rápido até "pico" e decai exponencialmente em "dur".
-  function envelope(ganho, t, pico, dur, ataque = 0.003) {
-    ganho.gain.setValueAtTime(0.0001, t);
-    ganho.gain.exponentialRampToValueAtTime(pico, t + ataque);
-    ganho.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  // Envelope: rises quickly to "peak" and decays exponentially over "duration".
+  function envelope(gain, t, peak, duration, attack = 0.003) {
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(peak, t + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
   }
 
-  // Batida de corpo: seno que cai de frequência (o "peso" do toque).
-  function batida(t, de, para, dur, pico, tipo = 'sine') {
+  // Body thump: a sine that drops in frequency (the "weight" of the touch).
+  function thump(t, from, to, duration, peak, type = 'sine') {
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
-    osc.type = tipo;
-    osc.frequency.setValueAtTime(de, t);
-    osc.frequency.exponentialRampToValueAtTime(para, t + dur * 0.8);
-    envelope(g, t, pico, dur);
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, t);
+    osc.frequency.exponentialRampToValueAtTime(to, t + duration * 0.8);
+    envelope(g, t, peak, duration);
     osc.connect(g);
-    g.connect(mestre);
+    g.connect(master);
     osc.start(t);
-    osc.stop(t + dur + 0.02);
+    osc.stop(t + duration + 0.02);
   }
 
-  // Estalo de ruído filtrado (a "unha" no material).
-  function estalo(t, freq, q, dur, pico) {
-    const fonte = ctx.createBufferSource();
-    fonte.buffer = ruidoBuffer;
-    const filtro = ctx.createBiquadFilter();
-    filtro.type = 'bandpass';
-    filtro.frequency.value = freq;
-    filtro.Q.value = q;
+  // Filtered noise click (the "fingernail" on the material).
+  function click(t, freq, q, duration, peak) {
+    const source = ctx.createBufferSource();
+    source.buffer = noiseBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = freq;
+    filter.Q.value = q;
     const g = ctx.createGain();
-    envelope(g, t, pico, dur, 0.001);
-    fonte.connect(filtro);
-    filtro.connect(g);
-    g.connect(mestre);
-    fonte.start(t, Math.random() * 0.8, dur + 0.02);
+    envelope(g, t, peak, duration, 0.001);
+    source.connect(filter);
+    filter.connect(g);
+    g.connect(master);
+    source.start(t, Math.random() * 0.8, duration + 0.02);
   }
 
-  // Desliza um ruído filtrado (papel passando).
-  function deslize(t, de, para, dur, pico) {
-    const fonte = ctx.createBufferSource();
-    fonte.buffer = ruidoBuffer;
-    const filtro = ctx.createBiquadFilter();
-    filtro.type = 'lowpass';
-    filtro.frequency.setValueAtTime(de, t);
-    filtro.frequency.exponentialRampToValueAtTime(para, t + dur);
+  // Slides a filtered noise (paper moving).
+  function slide(t, from, to, duration, peak) {
+    const source = ctx.createBufferSource();
+    source.buffer = noiseBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(from, t);
+    filter.frequency.exponentialRampToValueAtTime(to, t + duration);
     const g = ctx.createGain();
-    envelope(g, t, pico, dur, dur * 0.3);
-    fonte.connect(filtro);
-    filtro.connect(g);
-    g.connect(mestre);
-    fonte.start(t, Math.random() * 0.5, dur + 0.02);
+    envelope(g, t, peak, duration, duration * 0.3);
+    source.connect(filter);
+    filter.connect(g);
+    g.connect(master);
+    source.start(t, Math.random() * 0.5, duration + 0.02);
   }
 
   return {
-    ligado: () => ligado,
+    isEnabled: () => enabled,
 
-    alternar() {
-      ligado = !ligado;
+    toggle() {
+      enabled = !enabled;
       try {
-        localStorage.setItem('atlas-som', ligado ? 'on' : 'off');
+        localStorage.setItem('atlas-sound', enabled ? 'on' : 'off');
       } catch (e) {
-        /* ignora */
+        /* ignore */
       }
-      if (ligado && contexto()) this.selecionar();
-      return ligado;
+      if (enabled && getContext()) this.select();
+      return enabled;
     },
 
-    // Passar o mouse por uma estrutura: um toque quase imperceptível.
+    // Hovering a structure: an almost imperceptible tick.
     hover() {
-      const agora = performance.now();
-      if (agora - ultimoHover < 70) return;
-      ultimoHover = agora;
-      if (!contexto()) return;
+      const now = performance.now();
+      if (now - lastHover < 70) return;
+      lastHover = now;
+      if (!getContext()) return;
       const t = ctx.currentTime;
-      estalo(t, 2600 + Math.random() * 500, 1.2, 0.012, 0.05);
+      click(t, 2600 + Math.random() * 500, 1.2, 0.012, 0.05);
     },
 
-    // Clique que seleciona: batida grave com estalo.
-    selecionar() {
-      if (!contexto()) return;
+    // Click that selects: low thump with a click.
+    select() {
+      if (!getContext()) return;
       const t = ctx.currentTime;
-      batida(t, 170, 56, 0.2, 0.5);
-      batida(t, 360, 130, 0.09, 0.12, 'triangle');
-      estalo(t, 1500, 1, 0.014, 0.16);
+      thump(t, 170, 56, 0.2, 0.5);
+      thump(t, 360, 130, 0.09, 0.12, 'triangle');
+      click(t, 1500, 1, 0.014, 0.16);
     },
 
-    // Voltar ao estado sem seleção: batida mais grave e suave.
-    limpar() {
-      if (!contexto()) return;
+    // Back to the no-selection state: a lower, softer thump.
+    clear() {
+      if (!getContext()) return;
       const t = ctx.currentTime;
-      batida(t, 120, 46, 0.18, 0.3);
-      estalo(t, 900, 1, 0.01, 0.07);
+      thump(t, 120, 46, 0.18, 0.3);
+      click(t, 900, 1, 0.01, 0.07);
     },
 
-    // Trocar de aba: tique seco de madeira; o tom varia com a aba.
-    aba(indice = 0) {
-      if (!contexto()) return;
+    // Switching tabs: dry wood tick; the pitch varies with the tab.
+    tab(index = 0) {
+      if (!getContext()) return;
       const t = ctx.currentTime;
-      const base = 1500 + indice * 220;
-      estalo(t, base, 5, 0.022, 0.26);
-      batida(t, 560 + indice * 40, 380, 0.04, 0.1, 'triangle');
+      const base = 1500 + index * 220;
+      click(t, base, 5, 0.022, 0.26);
+      thump(t, 560 + index * 40, 380, 0.04, 0.1, 'triangle');
     },
 
-    // Filtro por sistema: clique curto e firme.
-    filtro() {
-      if (!contexto()) return;
+    // System filter: short, firm click.
+    filter() {
+      if (!getContext()) return;
       const t = ctx.currentTime;
-      estalo(t, 2100, 3, 0.016, 0.18);
-      batida(t, 300, 170, 0.05, 0.1);
+      click(t, 2100, 3, 0.016, 0.18);
+      thump(t, 300, 170, 0.05, 0.1);
     },
 
-    // Trocar entre corpo e encéfalo: papel deslizando e uma batida surda.
-    vista() {
-      if (!contexto()) return;
+    // Switching between body and brain: sliding paper and a dull thump.
+    view() {
+      if (!getContext()) return;
       const t = ctx.currentTime;
-      deslize(t, 2200, 400, 0.26, 0.14);
-      batida(t + 0.12, 110, 52, 0.18, 0.28);
+      slide(t, 2200, 400, 0.26, 0.14);
+      thump(t + 0.12, 110, 52, 0.18, 0.28);
     },
   };
 })();

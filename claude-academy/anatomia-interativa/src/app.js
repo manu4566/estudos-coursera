@@ -1,77 +1,78 @@
-// Atlas de Anatomia: lógica da interface.
-// Depende de SISTEMAS e ESTRUTURAS (data.js) e de Som (audio.js).
+// Anatomy Atlas: interface logic.
+// Depends on SYSTEMS and STRUCTURES (data.js) and on Sound (audio.js).
 
 (() => {
   "use strict";
 
-  const $ = (seletor, raiz = document) => raiz.querySelector(seletor);
+  const $ = (selector, root = document) => root.querySelector(selector);
 
-  const VISTAS = {
-    corpo: { raiz: $("#vista-corpo"), prefixo: "corpo_", botao: $("#btn-corpo"), nome: "corpo" },
-    encefalo: { raiz: $("#vista-encefalo"), prefixo: "encefalo_", botao: $("#btn-encefalo"), nome: "encéfalo" },
+  // "label" is shown to users, so it stays in Portuguese.
+  const VIEWS = {
+    body: { root: $("#view-body"), prefix: "body_", button: $("#btn-body"), label: "corpo" },
+    brain: { root: $("#view-brain"), prefix: "brain_", button: $("#btn-brain"), label: "encéfalo" },
   };
 
-  const ABAS = [
-    { id: "resumo", nome: "Resumo" },
-    { id: "funcao", nome: "Função" },
-    { id: "clinica", nome: "Clínica" },
-    { id: "dados", nome: "Dados" },
+  const TABS = [
+    { id: "summary", label: "Resumo" },
+    { id: "howItWorks", label: "Função" },
+    { id: "clinical", label: "Clínica" },
+    { id: "data", label: "Dados" },
   ];
 
-  const estado = {
-    vista: "corpo",
-    selecionada: null,
+  const state = {
+    view: "body",
+    selected: null,
     hover: null,
-    aba: "resumo",
-    filtro: null,
-    busca: "",
+    tab: "summary",
+    filter: null,
+    search: "",
   };
 
-  // instancias[chave][vista] = { alvos: [elementos que recebem classes], todos: [alvos + aliases <use>] }
-  const instancias = {};
-  const botoesLista = new Map();
+  // instances[key][view] = { targets: [elements that receive classes], all: [targets + <use> aliases] }
+  const instances = {};
+  const listButtons = new Map();
 
-  // Na vista do corpo, a cabeça mede poucos pixels. Estas regiões do cérebro
-  // ficariam empilhadas sobre o encéfalo e impediriam clicar nele, então só
-  // aparecem na vista do encéfalo.
-  const SO_NO_ENCEFALO = new Set([
-    "UBERON_0000956", // córtex cerebral
-    "UBERON_0001870", // córtex frontal
-    "UBERON_0001871", // lobo temporal
-    "UBERON_0000451", // córtex pré-frontal
-    "UBERON_0002421", // hipocampo
-    "UBERON_0001876", // amígdala
+  // In the body view the head is only a few pixels tall. These brain regions
+  // would be stacked on top of the brain and prevent clicking it, so they only
+  // appear in the brain view.
+  const BRAIN_VIEW_ONLY = new Set([
+    "UBERON_0000956", // cerebral cortex
+    "UBERON_0001870", // frontal cortex
+    "UBERON_0001871", // temporal lobe
+    "UBERON_0000451", // prefrontal cortex
+    "UBERON_0002421", // hippocampus
+    "UBERON_0001876", // amygdala
   ]);
 
-  // Na vista do encéfalo todas as regiões são do sistema nervoso. Para
-  // distingui-las, cada uma recebe um tom quente próprio.
-  const PALETA_ENCEFALO = [
+  // In the brain view every region belongs to the nervous system. To tell
+  // them apart, each one gets its own warm tone.
+  const BRAIN_PALETTE = [
     "#7b5a46", "#a56a3c", "#c08b52", "#8c3f2f", "#a88468",
     "#5f4535", "#c4986f", "#93694a", "#b0573a",
   ];
 
-  function corDaEstrutura(chave, nomeVista) {
-    const dados = ESTRUTURAS[chave];
-    if (nomeVista === "encefalo" && dados.sis === "nervoso") {
-      const indice = Object.keys(ESTRUTURAS).indexOf(chave);
-      return PALETA_ENCEFALO[indice % PALETA_ENCEFALO.length];
+  function structureColor(key, viewName) {
+    const structure = STRUCTURES[key];
+    if (viewName === "brain" && structure.system === "nervous") {
+      const index = Object.keys(STRUCTURES).indexOf(key);
+      return BRAIN_PALETTE[index % BRAIN_PALETTE.length];
     }
-    return SISTEMAS[dados.sis].cor;
+    return SYSTEMS[structure.system].color;
   }
 
-  const normalizar = (texto) =>
-    texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const normalize = (text) =>
+    text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
   /* ------------------------------------------------------------------
-     1. Preparar os SVGs
+     1. Prepare the SVGs
   ------------------------------------------------------------------- */
 
-  // Os SVGs originais vêm com fill:none;stroke:none em tudo (e, em algumas
-  // versões, visibility:hidden), o que deixa as estruturas invisíveis.
-  // Removemos esses estilos inline para que o CSS aplique o preenchimento
-  // e o contorno padrão antes de qualquer outro estado (hover, seleção).
-  function limparEstilos(no) {
-    for (const n of [no, ...no.querySelectorAll("*")]) {
+  // The original SVGs come with fill:none;stroke:none on everything (and, in
+  // some versions, visibility:hidden), which makes the structures invisible.
+  // We remove those inline styles so the CSS applies the default fill and
+  // outline before any other state (hover, selection).
+  function clearStyles(node) {
+    for (const n of [node, ...node.querySelectorAll("*")]) {
       n.removeAttribute("fill");
       n.removeAttribute("stroke");
       n.removeAttribute("style");
@@ -79,392 +80,392 @@
     }
   }
 
-  function esconder(el) {
+  function hide(el) {
     el.setAttribute("display", "none");
   }
 
-  function destinoDoUse(el, prefixo) {
+  function useTarget(el, prefix) {
     const ref = el.getAttribute("xlink:href") || el.getAttribute("href") || "";
-    return ref.replace("#", "").replace(prefixo, "");
+    return ref.replace("#", "").replace(prefix, "");
   }
 
-  function registrar(nomeVista) {
-    const { raiz, prefixo } = VISTAS[nomeVista];
-    const svg = $("svg", raiz);
+  function register(viewName) {
+    const { root, prefix } = VIEWS[viewName];
+    const svg = $("svg", root);
     svg.removeAttribute("visibility");
 
-    const contorno = svg.querySelector(`[id="${prefixo}LAYER_OUTLINE"]`);
-    const camada = svg.querySelector(`[id="${prefixo}LAYER_EFO"]`);
-    if (contorno) limparEstilos(contorno);
-    if (!camada) return;
-    camada.removeAttribute("visibility");
-    camada.removeAttribute("style");
+    const outline = svg.querySelector(`[id="${prefix}LAYER_OUTLINE"]`);
+    const layer = svg.querySelector(`[id="${prefix}LAYER_EFO"]`);
+    if (outline) clearStyles(outline);
+    if (!layer) return;
+    layer.removeAttribute("visibility");
+    layer.removeAttribute("style");
 
-    // Primeiro os elementos principais; depois os aliases (<use>).
-    const filhos = [...camada.children];
-    const principais = filhos.filter((el) => el.localName !== "use");
-    const aliases = filhos.filter((el) => el.localName === "use");
+    // Main elements first; then the aliases (<use>).
+    const children = [...layer.children];
+    const mains = children.filter((el) => el.localName !== "use");
+    const aliases = children.filter((el) => el.localName === "use");
 
-    for (const el of principais) {
-      const chave = el.id.slice(prefixo.length);
-      if (!chave.startsWith("UBERON_")) {
-        esconder(el); // células (CL_...) não fazem parte do atlas
+    for (const el of mains) {
+      const key = el.id.slice(prefix.length);
+      if (!key.startsWith("UBERON_")) {
+        hide(el); // cells (CL_...) are not part of the atlas
         continue;
       }
-      const dados = ESTRUTURAS[chave];
-      if (!dados) {
-        console.warn("Estrutura sem conteúdo em data.js:", chave);
-        esconder(el);
+      const structure = STRUCTURES[key];
+      if (!structure) {
+        console.warn("Structure without content in data.js:", key);
+        hide(el);
         continue;
       }
-      if (nomeVista === "corpo" && SO_NO_ENCEFALO.has(chave)) {
-        esconder(el);
+      if (viewName === "body" && BRAIN_VIEW_ONLY.has(key)) {
+        hide(el);
         continue;
       }
-      limparEstilos(el);
-      el.classList.add("est");
-      el.style.setProperty("--c", corDaEstrutura(chave, nomeVista));
-      el.__chave = chave;
-      registrarInstancia(chave, nomeVista, el, true);
+      clearStyles(el);
+      el.classList.add("structure");
+      el.style.setProperty("--c", structureColor(key, viewName));
+      el.__key = key;
+      registerInstance(key, viewName, el, true);
     }
 
     for (const el of aliases) {
-      const chave = destinoDoUse(el, prefixo);
+      const key = useTarget(el, prefix);
       if (
-        !chave.startsWith("UBERON_") ||
-        !ESTRUTURAS[chave] ||
-        (nomeVista === "corpo" && SO_NO_ENCEFALO.has(chave))
+        !key.startsWith("UBERON_") ||
+        !STRUCTURES[key] ||
+        (viewName === "body" && BRAIN_VIEW_ONLY.has(key))
       ) {
-        esconder(el);
+        hide(el);
         continue;
       }
       el.removeAttribute("style");
-      el.classList.add("est-alias");
-      el.__chave = chave;
-      registrarInstancia(chave, nomeVista, el, false);
+      el.classList.add("structure-alias");
+      el.__key = key;
+      registerInstance(key, viewName, el, false);
     }
   }
 
-  function registrarInstancia(chave, nomeVista, el, principal) {
-    const porVista = (instancias[chave] ||= {});
-    const lista = (porVista[nomeVista] ||= { alvos: [], todos: [] });
-    if (principal) lista.alvos.push(el);
-    lista.todos.push(el);
+  function registerInstance(key, viewName, el, isMain) {
+    const byView = (instances[key] ||= {});
+    const entry = (byView[viewName] ||= { targets: [], all: [] });
+    if (isMain) entry.targets.push(el);
+    entry.all.push(el);
   }
 
-  // Estruturas grandes ficam por baixo e as pequenas por cima, para que
-  // um órgão pequeno dentro de outro maior continue clicável.
-  function ordenarPorArea() {
-    for (const { raiz, prefixo } of Object.values(VISTAS)) {
-      const camada = $(`[id="${prefixo}LAYER_EFO"]`, raiz);
-      if (!camada) continue;
-      const medidos = [...camada.children].map((el) => {
+  // Large structures go underneath and small ones on top, so that a small
+  // organ inside a larger one stays clickable.
+  function sortByArea() {
+    for (const { root, prefix } of Object.values(VIEWS)) {
+      const layer = $(`[id="${prefix}LAYER_EFO"]`, root);
+      if (!layer) continue;
+      const measured = [...layer.children].map((el) => {
         const r = el.getBoundingClientRect();
         return { el, area: r.width * r.height };
       });
-      medidos.sort((a, b) => b.area - a.area);
-      for (const { el } of medidos) camada.appendChild(el);
+      measured.sort((a, b) => b.area - a.area);
+      for (const { el } of measured) layer.appendChild(el);
     }
   }
 
   /* ------------------------------------------------------------------
-     2. Estados visuais
+     2. Visual states
   ------------------------------------------------------------------- */
 
-  function marcar(chave, classe, ligado) {
-    const porVista = instancias[chave];
-    if (!porVista) return;
-    for (const v of Object.values(porVista)) {
-      for (const el of v.alvos) el.classList.toggle(classe, ligado);
+  function mark(key, className, on) {
+    const byView = instances[key];
+    if (!byView) return;
+    for (const v of Object.values(byView)) {
+      for (const el of v.targets) el.classList.toggle(className, on);
     }
   }
 
-  function definirHover(chave) {
-    if (estado.hover === chave) return;
-    if (estado.hover) marcar(estado.hover, "em-hover", false);
-    estado.hover = chave;
-    if (chave) marcar(chave, "em-hover", true);
-    for (const [k, botao] of botoesLista) botao.classList.toggle("destaque", k === chave);
+  function setHover(key) {
+    if (state.hover === key) return;
+    if (state.hover) mark(state.hover, "hovered", false);
+    state.hover = key;
+    if (key) mark(key, "hovered", true);
+    for (const [k, button] of listButtons) button.classList.toggle("highlight", k === key);
   }
 
-  function aplicarFiltro() {
-    for (const chave of Object.keys(instancias)) {
-      const fora = Boolean(estado.filtro) && ESTRUTURAS[chave].sis !== estado.filtro;
-      marcar(chave, "fora-do-filtro", fora);
+  function applyFilter() {
+    for (const key of Object.keys(instances)) {
+      const out = Boolean(state.filter) && STRUCTURES[key].system !== state.filter;
+      mark(key, "filtered-out", out);
     }
   }
 
-  function atualizarMarcadorDeSelecao() {
-    for (const { raiz } of Object.values(VISTAS)) {
-      raiz.classList.toggle("com-selecao", Boolean(estado.selecionada));
+  function updateSelectionMarker() {
+    for (const { root } of Object.values(VIEWS)) {
+      root.classList.toggle("has-selection", Boolean(state.selected));
     }
   }
 
-  function mostrarVista(nome, comSom) {
-    if (!VISTAS[nome]) return;
-    const mudou = estado.vista !== nome;
-    estado.vista = nome;
-    for (const [n, v] of Object.entries(VISTAS)) {
-      v.raiz.hidden = n !== nome;
-      v.botao.setAttribute("aria-pressed", String(n === nome));
+  function showView(name, withSound) {
+    if (!VIEWS[name]) return;
+    const changed = state.view !== name;
+    state.view = name;
+    for (const [n, v] of Object.entries(VIEWS)) {
+      v.root.hidden = n !== name;
+      v.button.setAttribute("aria-pressed", String(n === name));
     }
-    esconderTooltip();
-    definirHover(null);
-    if (mudou) montarLista();
-    if (mudou && comSom) Som.vista();
+    hideTooltip();
+    setHover(null);
+    if (changed) buildList();
+    if (changed && withSound) Sound.view();
   }
 
   /* ------------------------------------------------------------------
-     3. Seleção
+     3. Selection
   ------------------------------------------------------------------- */
 
-  function selecionar(chave, origem) {
-    const dados = ESTRUTURAS[chave];
-    if (!dados || !instancias[chave]) return;
+  function select(key, origin) {
+    const structure = STRUCTURES[key];
+    if (!structure || !instances[key]) return;
 
-    if (estado.selecionada) marcar(estado.selecionada, "selecionada", false);
-    estado.selecionada = chave;
-    marcar(chave, "selecionada", true);
-    atualizarMarcadorDeSelecao();
+    if (state.selected) mark(state.selected, "selected", false);
+    state.selected = key;
+    mark(key, "selected", true);
+    updateSelectionMarker();
 
-    // Escolhida pela lista: abre a vista em que a estrutura aparece melhor.
-    if (origem === "lista") {
-      const porVista = instancias[chave];
-      if (porVista[dados.vista] && estado.vista !== dados.vista) {
-        mostrarVista(dados.vista, false);
-      } else if (!porVista[estado.vista]) {
-        mostrarVista(Object.keys(porVista)[0], false);
+    // Chosen from the list: open the view where the structure looks best.
+    if (origin === "list") {
+      const byView = instances[key];
+      if (byView[structure.view] && state.view !== structure.view) {
+        showView(structure.view, false);
+      } else if (!byView[state.view]) {
+        showView(Object.keys(byView)[0], false);
       }
     }
 
-    renderPainel();
-    atualizarItemAtual();
-    $("#status").textContent = `Selecionado: ${dados.pt}. ${SISTEMAS[dados.sis].nome}.`;
-    escreverHash();
-    Som.selecionar();
+    renderPanel();
+    updateCurrentItem();
+    $("#status").textContent = `Selecionado: ${structure.namePt}. ${SYSTEMS[structure.system].name}.`;
+    writeHash();
+    Sound.select();
   }
 
-  function limparSelecao() {
-    if (!estado.selecionada) return;
-    marcar(estado.selecionada, "selecionada", false);
-    estado.selecionada = null;
-    atualizarMarcadorDeSelecao();
-    renderPainel();
-    atualizarItemAtual();
+  function clearSelection() {
+    if (!state.selected) return;
+    mark(state.selected, "selected", false);
+    state.selected = null;
+    updateSelectionMarker();
+    renderPanel();
+    updateCurrentItem();
     $("#status").textContent = "Seleção removida.";
-    escreverHash();
-    Som.limpar();
+    writeHash();
+    Sound.clear();
   }
 
-  function escreverHash() {
+  function writeHash() {
     try {
-      const alvo = estado.selecionada ? `#${estado.selecionada}` : location.pathname + location.search;
-      history.replaceState(null, "", alvo);
+      const target = state.selected ? `#${state.selected}` : location.pathname + location.search;
+      history.replaceState(null, "", target);
     } catch (e) {
-      /* alguns navegadores bloqueiam em file:// */
+      /* some browsers block this on file:// */
     }
   }
 
-  function atualizarItemAtual() {
-    for (const [chave, botao] of botoesLista) {
-      if (chave === estado.selecionada) botao.setAttribute("aria-current", "true");
-      else botao.removeAttribute("aria-current");
+  function updateCurrentItem() {
+    for (const [key, button] of listButtons) {
+      if (key === state.selected) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
     }
-    const atual = botoesLista.get(estado.selecionada);
-    if (atual) atual.scrollIntoView({ block: "nearest" });
+    const current = listButtons.get(state.selected);
+    if (current) current.scrollIntoView({ block: "nearest" });
   }
 
   /* ------------------------------------------------------------------
-     4. Interação com a ilustração
+     4. Interaction with the illustration
   ------------------------------------------------------------------- */
 
   const tooltip = $("#tooltip");
-  const palco = $(".palco");
+  const stage = $(".stage");
 
-  function chaveDoAlvo(alvo) {
-    for (let n = alvo; n && n.nodeType === 1; n = n.parentNode) {
-      if (n.__chave) return n.__chave;
+  function keyOfTarget(target) {
+    for (let n = target; n && n.nodeType === 1; n = n.parentNode) {
+      if (n.__key) return n.__key;
     }
     return null;
   }
 
-  function mostrarTooltip(chave, evento) {
-    const dados = ESTRUTURAS[chave];
-    $("#tooltip-nome").textContent = dados.pt;
-    $("#tooltip-sistema").textContent = SISTEMAS[dados.sis].nome;
+  function showTooltip(key, event) {
+    const structure = STRUCTURES[key];
+    $("#tooltip-name").textContent = structure.namePt;
+    $("#tooltip-system").textContent = SYSTEMS[structure.system].name;
     tooltip.hidden = false;
 
-    const caixa = palco.getBoundingClientRect();
-    const largura = tooltip.offsetWidth;
-    const altura = tooltip.offsetHeight;
-    let x = evento.clientX - caixa.left + 16;
-    let y = evento.clientY - caixa.top + 18;
-    if (x + largura > caixa.width - 8) x = evento.clientX - caixa.left - largura - 16;
-    if (y + altura > caixa.height - 8) y = evento.clientY - caixa.top - altura - 12;
+    const box = stage.getBoundingClientRect();
+    const width = tooltip.offsetWidth;
+    const height = tooltip.offsetHeight;
+    let x = event.clientX - box.left + 16;
+    let y = event.clientY - box.top + 18;
+    if (x + width > box.width - 8) x = event.clientX - box.left - width - 16;
+    if (y + height > box.height - 8) y = event.clientY - box.top - height - 12;
     tooltip.style.left = `${Math.max(8, x)}px`;
     tooltip.style.top = `${Math.max(8, y)}px`;
   }
 
-  function esconderTooltip() {
+  function hideTooltip() {
     tooltip.hidden = true;
   }
 
-  function ligarEventosDaVista(v) {
-    v.raiz.addEventListener("pointermove", (evento) => {
-      const chave = chaveDoAlvo(evento.target);
-      if (chave && estado.hover !== chave) Som.hover();
-      definirHover(chave);
-      if (chave) mostrarTooltip(chave, evento);
-      else esconderTooltip();
+  function bindViewEvents(v) {
+    v.root.addEventListener("pointermove", (event) => {
+      const key = keyOfTarget(event.target);
+      if (key && state.hover !== key) Sound.hover();
+      setHover(key);
+      if (key) showTooltip(key, event);
+      else hideTooltip();
     });
 
-    v.raiz.addEventListener("pointerleave", () => {
-      definirHover(null);
-      esconderTooltip();
+    v.root.addEventListener("pointerleave", () => {
+      setHover(null);
+      hideTooltip();
     });
 
-    v.raiz.addEventListener("click", (evento) => {
-      const chave = chaveDoAlvo(evento.target);
-      if (chave) selecionar(chave, "ilustracao");
-      else limparSelecao();
+    v.root.addEventListener("click", (event) => {
+      const key = keyOfTarget(event.target);
+      if (key) select(key, "illustration");
+      else clearSelection();
     });
   }
 
   /* ------------------------------------------------------------------
-     5. Índice: busca, filtros e lista
+     5. Index: search, filters and list
   ------------------------------------------------------------------- */
 
-  function montarFiltros() {
-    const caixa = $("#filtros");
-    caixa.replaceChildren();
-    for (const [chave, sistema] of Object.entries(SISTEMAS)) {
+  function buildFilters() {
+    const box = $("#filters");
+    box.replaceChildren();
+    for (const [key, system] of Object.entries(SYSTEMS)) {
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "chip";
-      chip.dataset.sistema = chave;
+      chip.dataset.system = key;
       chip.setAttribute("aria-pressed", "false");
 
-      const ponto = document.createElement("span");
-      ponto.className = "chip-ponto";
-      ponto.style.setProperty("--c", sistema.cor);
+      const dot = document.createElement("span");
+      dot.className = "chip-dot";
+      dot.style.setProperty("--c", system.color);
       chip.append(
-        ponto,
-        document.createTextNode(sistema.nome.replace(/^Sistema /, "").toLowerCase())
+        dot,
+        document.createTextNode(system.name.replace(/^Sistema /, "").toLowerCase())
       );
 
       chip.addEventListener("click", () => {
-        estado.filtro = estado.filtro === chave ? null : chave;
-        for (const c of caixa.children) {
-          c.setAttribute("aria-pressed", String(c.dataset.sistema === estado.filtro));
+        state.filter = state.filter === key ? null : key;
+        for (const c of box.children) {
+          c.setAttribute("aria-pressed", String(c.dataset.system === state.filter));
         }
-        aplicarFiltro();
-        montarLista();
-        Som.filtro();
+        applyFilter();
+        buildList();
+        Sound.filter();
       });
-      caixa.append(chip);
+      box.append(chip);
     }
   }
 
-  function montarLista() {
-    const lista = $("#lista");
-    const focoAnterior = document.activeElement?.closest?.(".item")?.dataset.chave;
-    lista.replaceChildren();
-    botoesLista.clear();
+  function buildList() {
+    const list = $("#list");
+    const previousFocus = document.activeElement?.closest?.(".item")?.dataset.key;
+    list.replaceChildren();
+    listButtons.clear();
 
-    const termo = normalizar(estado.busca.trim());
-    const grupos = {};
-    for (const e of Object.values(ESTRUTURAS)) {
-      if (!instancias[e.id]) continue;
-      if (estado.filtro && e.sis !== estado.filtro) continue;
-      if (termo) {
-        const alvo = normalizar(`${e.pt} ${e.en} ${SISTEMAS[e.sis].nome}`);
-        if (!alvo.includes(termo)) continue;
+    const term = normalize(state.search.trim());
+    const groups = {};
+    for (const s of Object.values(STRUCTURES)) {
+      if (!instances[s.id]) continue;
+      if (state.filter && s.system !== state.filter) continue;
+      if (term) {
+        const haystack = normalize(`${s.namePt} ${s.nameEn} ${SYSTEMS[s.system].name}`);
+        if (!haystack.includes(term)) continue;
       }
-      (grupos[e.sis] ||= []).push(e);
+      (groups[s.system] ||= []).push(s);
     }
 
     let total = 0;
-    for (const [chaveSis, sistema] of Object.entries(SISTEMAS)) {
-      const itens = grupos[chaveSis];
-      if (!itens) continue;
-      itens.sort((a, b) => a.pt.localeCompare(b.pt, "pt"));
+    for (const [systemKey, system] of Object.entries(SYSTEMS)) {
+      const items = groups[systemKey];
+      if (!items) continue;
+      items.sort((a, b) => a.namePt.localeCompare(b.namePt, "pt"));
 
-      const titulo = document.createElement("div");
-      titulo.className = "grupo-titulo";
-      const ponto = document.createElement("span");
-      ponto.className = "chip-ponto";
-      ponto.style.setProperty("--c", sistema.cor);
-      titulo.append(ponto, document.createTextNode(sistema.nome));
-      lista.append(titulo);
+      const title = document.createElement("div");
+      title.className = "group-title";
+      const dot = document.createElement("span");
+      dot.className = "chip-dot";
+      dot.style.setProperty("--c", system.color);
+      title.append(dot, document.createTextNode(system.name));
+      list.append(title);
 
-      for (const e of itens) {
+      for (const s of items) {
         total++;
-        const botao = document.createElement("button");
-        botao.type = "button";
-        botao.className = "item";
-        botao.dataset.chave = e.id;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "item";
+        button.dataset.key = s.id;
 
-        const nome = document.createElement("span");
-        nome.textContent = e.pt;
-        botao.append(nome);
+        const name = document.createElement("span");
+        name.textContent = s.namePt;
+        button.append(name);
 
-        // Indica quando a estrutura só aparece na outra vista.
-        const naVistaAtual = Boolean(instancias[e.id][estado.vista]);
-        if (!naVistaAtual) {
-          const outra = Object.keys(instancias[e.id])[0];
-          const marca = document.createElement("span");
-          marca.className = "item-vista";
-          marca.textContent = VISTAS[outra].nome;
-          botao.append(marca);
+        // Flags when the structure only appears in the other view.
+        const inCurrentView = Boolean(instances[s.id][state.view]);
+        if (!inCurrentView) {
+          const other = Object.keys(instances[s.id])[0];
+          const badge = document.createElement("span");
+          badge.className = "item-view";
+          badge.textContent = VIEWS[other].label;
+          button.append(badge);
         }
 
-        botao.addEventListener("click", () => selecionar(e.id, "lista"));
-        botao.addEventListener("pointerenter", () => definirHover(e.id));
-        botao.addEventListener("pointerleave", () => definirHover(null));
-        botao.addEventListener("focus", () => definirHover(e.id));
-        botao.addEventListener("blur", () => definirHover(null));
+        button.addEventListener("click", () => select(s.id, "list"));
+        button.addEventListener("pointerenter", () => setHover(s.id));
+        button.addEventListener("pointerleave", () => setHover(null));
+        button.addEventListener("focus", () => setHover(s.id));
+        button.addEventListener("blur", () => setHover(null));
 
-        if (e.id === estado.selecionada) botao.setAttribute("aria-current", "true");
-        botoesLista.set(e.id, botao);
-        lista.append(botao);
+        if (s.id === state.selected) button.setAttribute("aria-current", "true");
+        listButtons.set(s.id, button);
+        list.append(button);
       }
     }
 
     if (!total) {
-      const vazio = document.createElement("p");
-      vazio.className = "vazio-lista";
-      vazio.textContent = "Nenhuma estrutura encontrada.";
-      lista.append(vazio);
+      const empty = document.createElement("p");
+      empty.className = "list-empty";
+      empty.textContent = "Nenhuma estrutura encontrada.";
+      list.append(empty);
     }
 
-    if (focoAnterior && botoesLista.has(focoAnterior)) botoesLista.get(focoAnterior).focus();
+    if (previousFocus && listButtons.has(previousFocus)) listButtons.get(previousFocus).focus();
   }
 
   /* ------------------------------------------------------------------
-     6. Painel de informações (abas)
+     6. Information panel (tabs)
   ------------------------------------------------------------------- */
 
-  function el(tag, classe, texto) {
+  function el(tag, className, text) {
     const n = document.createElement(tag);
-    if (classe) n.className = classe;
-    if (texto !== undefined) n.textContent = texto;
+    if (className) n.className = className;
+    if (text !== undefined) n.textContent = text;
     return n;
   }
 
-  function listaDeTexto(itens) {
-    const ul = el("ul", "lista-texto");
-    for (const t of itens) ul.append(el("li", null, t));
+  function textList(items) {
+    const ul = el("ul", "text-list");
+    for (const t of items) ul.append(el("li", null, t));
     return ul;
   }
 
-  function formatarUberon(id) {
+  function formatUberon(id) {
     return id.replace("UBERON_", "UBERON:");
   }
 
-  function painelVazio() {
-    const caixa = el("div", "painel-vazio");
-    caixa.append(
-      el("p", "marca-rotulo", "Como usar"),
+  function emptyPanel() {
+    const box = el("div", "panel-empty");
+    box.append(
+      el("p", "brand-label", "Como usar"),
       el("h2", null, "Escolha uma estrutura para começar"),
       el(
         "p",
@@ -473,224 +474,224 @@
       )
     );
 
-    const passos = el("ol", "passos");
+    const steps = el("ol", "steps");
     [
       "Passe o mouse sobre a ilustração para identificar as estruturas.",
       "Clique para abrir o painel, com abas de resumo, função, clínica e dados.",
       "Use o índice, a busca e os filtros por sistema. Eles funcionam com o teclado.",
       "Troque para a vista do encéfalo para ver as regiões do cérebro em detalhe.",
-    ].forEach((texto, i) => {
+    ].forEach((text, i) => {
       const li = document.createElement("li");
-      li.append(el("span", "num mono", String(i + 1).padStart(2, "0")), el("span", null, texto));
-      passos.append(li);
+      li.append(el("span", "num mono", String(i + 1).padStart(2, "0")), el("span", null, text));
+      steps.append(li);
     });
-    caixa.append(passos);
+    box.append(steps);
 
-    const total = Object.keys(instancias).length;
-    const resumo = el("p", "dica", `${total} estruturas catalogadas`);
-    resumo.style.position = "static";
-    resumo.style.marginTop = "1.25rem";
-    caixa.append(resumo);
-    return caixa;
+    const total = Object.keys(instances).length;
+    const count = el("p", "hint", `${total} estruturas catalogadas`);
+    count.style.position = "static";
+    count.style.marginTop = "1.25rem";
+    box.append(count);
+    return box;
   }
 
-  function conteudoDaAba(id, e) {
-    const corpo = document.createDocumentFragment();
+  function tabContent(id, s) {
+    const body = document.createDocumentFragment();
 
-    if (id === "resumo") {
-      corpo.append(el("p", "resumo", e.resumo));
-      if (e.termos?.length) {
-        const termos = el("div", "termos");
-        for (const t of e.termos) termos.append(el("span", "termo", t));
-        corpo.append(termos);
+    if (id === "summary") {
+      body.append(el("p", "summary", s.summary));
+      if (s.terms?.length) {
+        const terms = el("div", "terms");
+        for (const t of s.terms) terms.append(el("span", "term", t));
+        body.append(terms);
       }
-      if (e.abrirVista) {
-        const botao = el("button", "acao-vista", `Abrir a vista do ${VISTAS[e.abrirVista].nome}`);
-        botao.type = "button";
-        botao.addEventListener("click", () => mostrarVista(e.abrirVista, true));
-        corpo.append(botao);
+      if (s.openView) {
+        const button = el("button", "view-action", `Abrir a vista do ${VIEWS[s.openView].label}`);
+        button.type = "button";
+        button.addEventListener("click", () => showView(s.openView, true));
+        body.append(button);
       }
     }
 
-    if (id === "funcao") {
-      corpo.append(el("p", "titulo-secao", "Como funciona"));
-      corpo.append(e.funcao?.length ? listaDeTexto(e.funcao) : el("p", null, "Sem informações adicionais."));
+    if (id === "howItWorks") {
+      body.append(el("p", "section-title", "Como funciona"));
+      body.append(s.howItWorks?.length ? textList(s.howItWorks) : el("p", null, "Sem informações adicionais."));
     }
 
-    if (id === "clinica") {
-      corpo.append(el("p", "titulo-secao", "Aspectos clínicos"));
-      corpo.append(e.clinica?.length ? listaDeTexto(e.clinica) : el("p", null, "Sem informações adicionais."));
-      corpo.append(el("p", "aviso-clinico", "Conteúdo educativo. Não substitui a avaliação de um profissional de saúde."));
+    if (id === "clinical") {
+      body.append(el("p", "section-title", "Aspectos clínicos"));
+      body.append(s.clinical?.length ? textList(s.clinical) : el("p", null, "Sem informações adicionais."));
+      body.append(el("p", "clinical-notice", "Conteúdo educativo. Não substitui a avaliação de um profissional de saúde."));
     }
 
-    if (id === "dados") {
-      corpo.append(el("p", "titulo-secao", "Dados de referência"));
-      const tabela = el("table", "tabela-dados");
-      const linhas = [
-        ...(e.dados || []),
-        ["Sistema", SISTEMAS[e.sis].nome],
-        ["Nome em inglês", e.en],
-        ["Identificador", formatarUberon(e.id)],
+    if (id === "data") {
+      body.append(el("p", "section-title", "Dados de referência"));
+      const table = el("table", "data-table");
+      const rows = [
+        ...(s.data || []),
+        ["Sistema", SYSTEMS[s.system].name],
+        ["Nome em inglês", s.nameEn],
+        ["Identificador", formatUberon(s.id)],
       ];
-      for (const [rotulo, valor] of linhas) {
+      for (const [label, value] of rows) {
         const tr = document.createElement("tr");
-        tr.append(el("th", null, rotulo), el("td", null, valor));
-        tabela.append(tr);
+        tr.append(el("th", null, label), el("td", null, value));
+        table.append(tr);
       }
-      corpo.append(tabela);
+      body.append(table);
     }
-    return corpo;
+    return body;
   }
 
-  function selecionarAba(id, comSom) {
-    const indice = ABAS.findIndex((a) => a.id === id);
-    if (indice < 0) return;
-    const mudou = estado.aba !== id;
-    estado.aba = id;
-    ABAS.forEach((a, i) => {
-      const aba = $(`#aba-${a.id}`);
-      const conteudo = $(`#conteudo-${a.id}`);
-      if (!aba || !conteudo) return;
-      const ativa = a.id === id;
-      aba.setAttribute("aria-selected", String(ativa));
-      aba.tabIndex = ativa ? 0 : -1;
-      conteudo.hidden = !ativa;
+  function selectTab(id, withSound) {
+    const index = TABS.findIndex((t) => t.id === id);
+    if (index < 0) return;
+    const changed = state.tab !== id;
+    state.tab = id;
+    TABS.forEach((t) => {
+      const tab = $(`#tab-${t.id}`);
+      const content = $(`#tab-content-${t.id}`);
+      if (!tab || !content) return;
+      const active = t.id === id;
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+      content.hidden = !active;
     });
-    if (mudou && comSom) Som.aba(indice);
+    if (changed && withSound) Sound.tab(index);
   }
 
-  function renderPainel() {
-    const painel = $("#painel");
-    painel.replaceChildren();
+  function renderPanel() {
+    const panel = $("#panel");
+    panel.replaceChildren();
 
-    if (!estado.selecionada) {
-      painel.append(painelVazio());
+    if (!state.selected) {
+      panel.append(emptyPanel());
       return;
     }
 
-    const e = ESTRUTURAS[estado.selecionada];
-    const sistema = SISTEMAS[e.sis];
+    const s = STRUCTURES[state.selected];
+    const system = SYSTEMS[s.system];
 
-    const cabeca = el("div", "painel-cabeca");
-    const tag = el("span", "sistema-tag");
-    const ponto = el("span", "chip-ponto");
-    ponto.style.setProperty("--c", sistema.cor);
-    tag.append(ponto, document.createTextNode(sistema.nome));
-    cabeca.append(tag, el("h2", null, e.pt), el("p", "nome-en", e.en));
-    painel.append(cabeca);
+    const head = el("div", "panel-head");
+    const tag = el("span", "system-tag");
+    const dot = el("span", "chip-dot");
+    dot.style.setProperty("--c", system.color);
+    tag.append(dot, document.createTextNode(system.name));
+    head.append(tag, el("h2", null, s.namePt), el("p", "name-en", s.nameEn));
+    panel.append(head);
 
-    const lista = el("div", "abas");
-    lista.setAttribute("role", "tablist");
-    lista.setAttribute("aria-label", `Informações sobre ${e.pt}`);
-    for (const a of ABAS) {
-      const botao = el("button", "aba", a.nome);
-      botao.type = "button";
-      botao.id = `aba-${a.id}`;
-      botao.setAttribute("role", "tab");
-      botao.setAttribute("aria-controls", `conteudo-${a.id}`);
-      botao.addEventListener("click", () => selecionarAba(a.id, true));
-      lista.append(botao);
+    const tabList = el("div", "tabs");
+    tabList.setAttribute("role", "tablist");
+    tabList.setAttribute("aria-label", `Informações sobre ${s.namePt}`);
+    for (const t of TABS) {
+      const button = el("button", "tab", t.label);
+      button.type = "button";
+      button.id = `tab-${t.id}`;
+      button.setAttribute("role", "tab");
+      button.setAttribute("aria-controls", `tab-content-${t.id}`);
+      button.addEventListener("click", () => selectTab(t.id, true));
+      tabList.append(button);
     }
-    lista.addEventListener("keydown", (evento) => {
-      const atual = ABAS.findIndex((a) => a.id === estado.aba);
-      let proxima = null;
-      if (evento.key === "ArrowRight") proxima = (atual + 1) % ABAS.length;
-      if (evento.key === "ArrowLeft") proxima = (atual - 1 + ABAS.length) % ABAS.length;
-      if (evento.key === "Home") proxima = 0;
-      if (evento.key === "End") proxima = ABAS.length - 1;
-      if (proxima === null) return;
-      evento.preventDefault();
-      selecionarAba(ABAS[proxima].id, true);
-      $(`#aba-${ABAS[proxima].id}`).focus();
+    tabList.addEventListener("keydown", (event) => {
+      const current = TABS.findIndex((t) => t.id === state.tab);
+      let next = null;
+      if (event.key === "ArrowRight") next = (current + 1) % TABS.length;
+      if (event.key === "ArrowLeft") next = (current - 1 + TABS.length) % TABS.length;
+      if (event.key === "Home") next = 0;
+      if (event.key === "End") next = TABS.length - 1;
+      if (next === null) return;
+      event.preventDefault();
+      selectTab(TABS[next].id, true);
+      $(`#tab-${TABS[next].id}`).focus();
     });
-    painel.append(lista);
+    panel.append(tabList);
 
-    for (const a of ABAS) {
-      const conteudo = el("div", "conteudo-aba");
-      conteudo.id = `conteudo-${a.id}`;
-      conteudo.setAttribute("role", "tabpanel");
-      conteudo.setAttribute("aria-labelledby", `aba-${a.id}`);
-      conteudo.tabIndex = 0;
-      conteudo.append(conteudoDaAba(a.id, e));
-      painel.append(conteudo);
+    for (const t of TABS) {
+      const content = el("div", "tab-content");
+      content.id = `tab-content-${t.id}`;
+      content.setAttribute("role", "tabpanel");
+      content.setAttribute("aria-labelledby", `tab-${t.id}`);
+      content.tabIndex = 0;
+      content.append(tabContent(t.id, s));
+      panel.append(content);
     }
-    selecionarAba(estado.aba, false);
+    selectTab(state.tab, false);
   }
 
   /* ------------------------------------------------------------------
-     7. Controles do topo
+     7. Top controls
   ------------------------------------------------------------------- */
 
-  function ligarControles() {
-    VISTAS.corpo.botao.addEventListener("click", () => mostrarVista("corpo", true));
-    VISTAS.encefalo.botao.addEventListener("click", () => mostrarVista("encefalo", true));
+  function bindControls() {
+    VIEWS.body.button.addEventListener("click", () => showView("body", true));
+    VIEWS.brain.button.addEventListener("click", () => showView("brain", true));
 
-    const botaoSom = $("#btn-som");
-    const rotuloSom = $("#som-estado");
-    const atualizarSom = () => {
-      const ligado = Som.ligado();
-      botaoSom.setAttribute("aria-pressed", String(ligado));
-      rotuloSom.textContent = ligado ? "ligado" : "desligado";
+    const soundButton = $("#btn-sound");
+    const soundLabel = $("#sound-state");
+    const updateSound = () => {
+      const on = Sound.isEnabled();
+      soundButton.setAttribute("aria-pressed", String(on));
+      soundLabel.textContent = on ? "ligado" : "desligado";
     };
-    atualizarSom();
-    botaoSom.addEventListener("click", () => {
-      Som.alternar();
-      atualizarSom();
+    updateSound();
+    soundButton.addEventListener("click", () => {
+      Sound.toggle();
+      updateSound();
     });
 
-    $("#busca").addEventListener("input", (evento) => {
-      estado.busca = evento.target.value;
-      montarLista();
+    $("#search").addEventListener("input", (event) => {
+      state.search = event.target.value;
+      buildList();
     });
 
-    document.addEventListener("keydown", (evento) => {
-      if (evento.key === "Escape" && estado.selecionada) limparSelecao();
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && state.selected) clearSelection();
     });
   }
 
   /* ------------------------------------------------------------------
-     8. Início
+     8. Startup
   ------------------------------------------------------------------- */
 
-  function iniciar() {
-    registrar("corpo");
-    registrar("encefalo");
-    ordenarPorArea(); // precisa das duas vistas visíveis para medir
+  function init() {
+    register("body");
+    register("brain");
+    sortByArea(); // needs both views visible to measure
 
-    ligarEventosDaVista(VISTAS.corpo);
-    ligarEventosDaVista(VISTAS.encefalo);
-    ligarControles();
-    montarFiltros();
+    bindViewEvents(VIEWS.body);
+    bindViewEvents(VIEWS.brain);
+    bindControls();
+    buildFilters();
 
-    // Estado inicial a partir do endereço: #UBERON_... e ?aba=... &vista=...
+    // Initial state from the address: #UBERON_... and ?tab=... &view=...
     const params = new URLSearchParams(location.search);
-    const abaInicial = params.get("aba");
-    if (ABAS.some((a) => a.id === abaInicial)) estado.aba = abaInicial;
-    const vistaInicial = params.get("vista");
+    const initialTab = params.get("tab");
+    if (TABS.some((t) => t.id === initialTab)) state.tab = initialTab;
+    const initialView = params.get("view");
 
-    mostrarVista(VISTAS[vistaInicial] ? vistaInicial : "corpo", false);
-    montarLista();
-    renderPainel();
+    showView(VIEWS[initialView] ? initialView : "body", false);
+    buildList();
+    renderPanel();
 
-    const chaveInicial = location.hash.slice(1);
-    if (ESTRUTURAS[chaveInicial] && instancias[chaveInicial]) {
-      const dados = ESTRUTURAS[chaveInicial];
-      if (!VISTAS[vistaInicial] && instancias[chaveInicial][dados.vista]) mostrarVista(dados.vista, false);
-      selecionarSemSom(chaveInicial);
+    const initialKey = location.hash.slice(1);
+    if (STRUCTURES[initialKey] && instances[initialKey]) {
+      const structure = STRUCTURES[initialKey];
+      if (!VIEWS[initialView] && instances[initialKey][structure.view]) showView(structure.view, false);
+      selectSilently(initialKey);
     }
   }
 
-  // Seleção vinda do endereço: sem som, já que o navegador bloqueia áudio
-  // antes de um gesto do usuário.
-  function selecionarSemSom(chave) {
-    const dados = ESTRUTURAS[chave];
-    estado.selecionada = chave;
-    marcar(chave, "selecionada", true);
-    atualizarMarcadorDeSelecao();
-    renderPainel();
-    atualizarItemAtual();
-    $("#status").textContent = `Selecionado: ${dados.pt}. ${SISTEMAS[dados.sis].nome}.`;
+  // Selection coming from the address: silent, since the browser blocks audio
+  // before a user gesture.
+  function selectSilently(key) {
+    const structure = STRUCTURES[key];
+    state.selected = key;
+    mark(key, "selected", true);
+    updateSelectionMarker();
+    renderPanel();
+    updateCurrentItem();
+    $("#status").textContent = `Selecionado: ${structure.namePt}. ${SYSTEMS[structure.system].name}.`;
   }
 
-  iniciar();
+  init();
 })();

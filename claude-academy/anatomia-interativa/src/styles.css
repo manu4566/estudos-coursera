@@ -1,29 +1,29 @@
 /* ------------------------------------------------------------------
-   Atlas de Anatomia: identidade visual
-   Referência: atlas médico impresso. Papel quente, tinta marrom,
-   um único acento terracota. Sem brilhos, sem neon, sem emojis.
+   Anatomy Atlas: visual identity
+   Reference: printed medical atlas. Warm paper, brown ink,
+   a single terracotta accent. No glows, no neon, no emojis.
 ------------------------------------------------------------------- */
 
 :root {
-  --papel: #f4eee3;
-  --papel-2: #ece3d3;
-  --papel-3: #fbf8f1;
-  --tinta: #2a2019;
-  --tinta-2: #5c4c3e;
-  --tinta-3: #6f6050;
-  --linha: #d9ccb6;
-  --linha-forte: #bfae93;
-  --acento: #8f3b24;
-  --acento-escuro: #6d2a18;
+  --paper: #f4eee3;
+  --paper-2: #ece3d3;
+  --paper-3: #fbf8f1;
+  --ink: #2a2019;
+  --ink-2: #5c4c3e;
+  --ink-3: #6f6050;
+  --line: #d9ccb6;
+  --line-strong: #bfae93;
+  --accent: #8f3b24;
+  --accent-dark: #6d2a18;
 
-  --silhueta: #e6dac6;
-  --silhueta-linha: #bba988;
+  --silhouette: #e6dac6;
+  --silhouette-line: #bba988;
 
-  --serifa: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-  --raio: 0.25rem;
+  --radius: 0.25rem;
 }
 
 * {
@@ -40,8 +40,8 @@ body {
   font-family: var(--sans);
   font-size: 1rem;
   line-height: 1.55;
-  color: var(--tinta);
-  background-color: var(--papel);
+  color: var(--ink);
+  background-color: var(--paper);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -52,14 +52,14 @@ input {
 }
 
 a {
-  color: var(--acento);
+  color: var(--accent);
 }
 
 .mono {
   font-family: var(--mono);
 }
 
-.so-leitor {
+.sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -68,27 +68,27 @@ a {
   white-space: nowrap;
 }
 
-.pular {
+.skip-link {
   position: absolute;
   left: 1rem;
   top: -4rem;
   z-index: 100;
   padding: 0.5rem 0.75rem;
-  background: var(--tinta);
-  color: var(--papel);
-  border-radius: var(--raio);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius);
 }
 
-.pular:focus {
+.skip-link:focus {
   top: 0.75rem;
 }
 
 :focus-visible {
-  outline: 2px solid var(--acento);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* ---------------------------- Estrutura ---------------------------- */
+/* ---------------------------- Layout ---------------------------- */
 
 .app {
   display: grid;
@@ -102,160 +102,160 @@ a {
   }
 }
 
-/* ------------------------------ Topo ------------------------------- */
+/* ------------------------------ Top bar ------------------------------ */
 
-.topo {
+.topbar {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
   padding: 1rem 1.5rem 0.875rem;
-  border-bottom: 1px solid var(--linha-forte);
+  border-bottom: 1px solid var(--line-strong);
 }
 
-.marca-rotulo {
+.brand-label {
   font-family: var(--mono);
   font-size: 0.6875rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--acento);
+  color: var(--accent);
 }
 
-.marca h1 {
-  font-family: var(--serifa);
+.brand h1 {
+  font-family: var(--serif);
   font-size: 1.75rem;
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
 
-.controles {
+.controls {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
 }
 
-.segmento {
+.segmented {
   display: inline-flex;
-  border: 1px solid var(--linha-forte);
-  border-radius: var(--raio);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
   overflow: hidden;
-  background: var(--papel-3);
+  background: var(--paper-3);
 }
 
-.segmento button {
+.segmented button {
   padding: 0.4375rem 1rem;
   border: 0;
   background: transparent;
   cursor: pointer;
   font-size: 0.875rem;
-  color: var(--tinta-2);
+  color: var(--ink-2);
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-.segmento button + button {
-  border-left: 1px solid var(--linha-forte);
+.segmented button + button {
+  border-left: 1px solid var(--line-strong);
 }
 
-.segmento button:hover {
-  background: var(--papel-2);
+.segmented button:hover {
+  background: var(--paper-2);
 }
 
-.segmento button[aria-pressed="true"] {
-  background: var(--tinta);
-  color: var(--papel);
+.segmented button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
 }
 
-.som {
+.sound {
   display: inline-flex;
   align-items: baseline;
   gap: 0.5rem;
   padding: 0.4375rem 0.875rem;
-  border: 1px solid var(--linha-forte);
-  border-radius: var(--raio);
-  background: var(--papel-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper-3);
   cursor: pointer;
   font-size: 0.875rem;
-  color: var(--tinta-2);
+  color: var(--ink-2);
   transition: background-color 0.18s ease;
 }
 
-.som:hover {
-  background: var(--papel-2);
+.sound:hover {
+  background: var(--paper-2);
 }
 
-.som-estado {
+.sound-state {
   font-family: var(--mono);
   font-size: 0.75rem;
-  color: var(--acento);
+  color: var(--accent);
 }
 
-.som[aria-pressed="false"] .som-estado {
-  color: var(--tinta-3);
+.sound[aria-pressed="false"] .sound-state {
+  color: var(--ink-3);
 }
 
-/* ------------------------------ Área ------------------------------- */
+/* ------------------------------ Area ------------------------------ */
 
-.area {
+.layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-height: 0;
 }
 
 @media (min-width: 62rem) {
-  .area {
+  .layout {
     grid-template-columns: 17.5rem minmax(0, 1fr) 27rem;
   }
 }
 
-/* ------------------------------ Índice ----------------------------- */
+/* ------------------------------ Index ------------------------------ */
 
-.indice {
+.index {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-right: 1px solid var(--linha);
-  background: var(--papel);
+  border-right: 1px solid var(--line);
+  background: var(--paper);
   order: 3;
 }
 
 @media (min-width: 62rem) {
-  .indice {
+  .index {
     order: 0;
   }
 }
 
-.indice-topo {
+.index-top {
   padding: 1rem 1rem 0.75rem;
-  border-bottom: 1px solid var(--linha);
+  border-bottom: 1px solid var(--line);
 }
 
-.rotulo-campo {
+.field-label {
   display: block;
   margin-bottom: 0.3125rem;
   font-family: var(--mono);
   font-size: 0.6875rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--tinta-3);
+  color: var(--ink-3);
 }
 
-.campo {
+.field {
   width: 100%;
   padding: 0.5rem 0.625rem;
-  border: 1px solid var(--linha-forte);
-  border-radius: var(--raio);
-  background: var(--papel-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper-3);
   font-size: 0.9375rem;
 }
 
-.campo::placeholder {
-  color: var(--tinta-3);
+.field::placeholder {
+  color: var(--ink-3);
 }
 
-.filtros {
+.filters {
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem;
@@ -267,26 +267,26 @@ a {
   align-items: center;
   gap: 0.375rem;
   padding: 0.1875rem 0.5rem 0.1875rem 0.4375rem;
-  border: 1px solid var(--linha-forte);
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: transparent;
   cursor: pointer;
   font-size: 0.75rem;
-  color: var(--tinta-2);
+  color: var(--ink-2);
   transition: background-color 0.18s ease, border-color 0.18s ease;
 }
 
 .chip:hover {
-  background: var(--papel-2);
+  background: var(--paper-2);
 }
 
 .chip[aria-pressed="true"] {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: var(--papel);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
 }
 
-.chip-ponto {
+.chip-dot {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
@@ -294,7 +294,7 @@ a {
   flex: none;
 }
 
-.lista {
+.list {
   flex: 1;
   min-height: 0;
   max-height: 22rem;
@@ -303,12 +303,12 @@ a {
 }
 
 @media (min-width: 62rem) {
-  .lista {
+  .list {
     max-height: none;
   }
 }
 
-.grupo-titulo {
+.group-title {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -317,10 +317,10 @@ a {
   font-size: 0.6875rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--tinta-3);
+  color: var(--ink-3);
 }
 
-.grupo-titulo .chip-ponto {
+.group-title .chip-dot {
   width: 0.4375rem;
   height: 0.4375rem;
 }
@@ -338,70 +338,70 @@ a {
   text-align: left;
   cursor: pointer;
   font-size: 0.9375rem;
-  color: var(--tinta);
+  color: var(--ink);
   transition: background-color 0.15s ease;
 }
 
 .item:hover,
-.item.destaque {
-  background: var(--papel-2);
+.item.highlight {
+  background: var(--paper-2);
 }
 
 .item[aria-current="true"] {
-  background: var(--papel-2);
-  border-left-color: var(--acento);
+  background: var(--paper-2);
+  border-left-color: var(--accent);
   font-weight: 600;
 }
 
-.item-vista {
+.item-view {
   font-family: var(--mono);
   font-size: 0.625rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--tinta-3);
+  color: var(--ink-3);
   flex: none;
 }
 
-.vazio-lista {
+.list-empty {
   padding: 1rem;
   font-size: 0.875rem;
-  color: var(--tinta-3);
+  color: var(--ink-3);
 }
 
-/* ------------------------------ Palco ------------------------------ */
+/* ------------------------------ Stage ------------------------------ */
 
-.palco {
+.stage {
   position: relative;
   min-height: 28rem;
-  background: var(--papel-2);
-  border-right: 1px solid var(--linha);
+  background: var(--paper-2);
+  border-right: 1px solid var(--line);
   overflow: hidden;
   order: 1;
 }
 
 @media (min-width: 62rem) {
-  .palco {
+  .stage {
     order: 0;
     min-height: 0;
   }
 }
 
-.vista {
+.view {
   position: absolute;
   inset: 2rem 1.5rem 3rem;
 }
 
-.vista[hidden] {
+.view[hidden] {
   display: none;
 }
 
-.vista svg {
+.view svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.dica {
+.hint {
   position: absolute;
   left: 1.25rem;
   bottom: 0.875rem;
@@ -409,35 +409,35 @@ a {
   font-family: var(--mono);
   font-size: 0.6875rem;
   letter-spacing: 0.04em;
-  color: var(--tinta-3);
+  color: var(--ink-3);
   pointer-events: none;
 }
 
-.dica-tooltip {
+.tooltip-box {
   position: absolute;
   z-index: 5;
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
   padding: 0.4375rem 0.625rem 0.5rem;
-  background: var(--tinta);
-  color: var(--papel);
-  border-radius: var(--raio);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius);
   pointer-events: none;
   white-space: nowrap;
 }
 
-.dica-tooltip[hidden] {
+.tooltip-box[hidden] {
   display: none;
 }
 
-.tooltip-nome {
-  font-family: var(--serifa);
+.tooltip-name {
+  font-family: var(--serif);
   font-size: 1rem;
   line-height: 1.2;
 }
 
-.tooltip-sistema {
+.tooltip-system {
   font-family: var(--mono);
   font-size: 0.625rem;
   letter-spacing: 0.08em;
@@ -445,148 +445,148 @@ a {
   color: #d9c9b0;
 }
 
-/* ------------------------ Ilustração (SVG) ------------------------- */
+/* ------------------------ Illustration (SVG) ------------------------- */
 
-/* Silhueta do corpo e do encéfalo */
-.vista [id$="LAYER_OUTLINE"] path,
-.vista [id$="LAYER_OUTLINE"] g {
-  fill: var(--silhueta);
-  stroke: var(--silhueta-linha);
+/* Silhouette of the body and the brain */
+.view [id$="LAYER_OUTLINE"] path,
+.view [id$="LAYER_OUTLINE"] g {
+  fill: var(--silhouette);
+  stroke: var(--silhouette-line);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
 
-/* Selo de licença que vem dentro do SVG (o crédito está no rodapé) */
-.vista [id$="LAYER_OUTLINE"] a {
+/* License badge that comes inside the SVG (the credit is in the footer) */
+.view [id$="LAYER_OUTLINE"] a {
   display: none;
 }
 
 /*
-  Estruturas: o SVG original vem com fill:none;stroke:none em tudo.
-  O JavaScript remove esses estilos inline e estas regras aplicam o
-  preenchimento e o contorno padrão antes de qualquer outro estado.
+  Structures: the original SVG comes with fill:none;stroke:none on everything.
+  JavaScript removes those inline styles and these rules apply the default
+  fill and outline before any other state.
 */
-.est {
+.structure {
   --c: #a89580;
-  --preench: var(--c);
-  --contorno: color-mix(in srgb, var(--c) 55%, #2a2019);
+  --fill: var(--c);
+  --outline: color-mix(in srgb, var(--c) 55%, #2a2019);
   cursor: pointer;
   transition: opacity 0.25s ease;
 }
 
-/* Algumas estruturas são a própria forma (<path class="est">) e outras
-   são grupos com várias formas dentro (<g class="est">). Os dois casos
-   recebem o mesmo estilo. */
-.est:is(path, ellipse, circle, rect, polygon, polyline),
-.est :is(path, ellipse, circle, rect, polygon, polyline) {
-  fill: var(--preench);
+/* Some structures are the shape itself (<path class="structure">) and others
+   are groups with several shapes inside (<g class="structure">). Both cases
+   get the same style. */
+.structure:is(path, ellipse, circle, rect, polygon, polyline),
+.structure :is(path, ellipse, circle, rect, polygon, polyline) {
+  fill: var(--fill);
   fill-opacity: 0.88;
-  stroke: var(--contorno);
+  stroke: var(--outline);
   stroke-width: 0.75px;
   vector-effect: non-scaling-stroke;
   transition: fill 0.2s ease, fill-opacity 0.2s ease, stroke 0.2s ease;
 }
 
-.est-alias {
+.structure-alias {
   cursor: pointer;
 }
 
-/* Hover: mais claro, contorno marcado */
-.est.em-hover {
-  --preench: color-mix(in srgb, var(--c) 72%, #fffaf0);
-  --contorno: var(--tinta);
+/* Hover: lighter, bold outline */
+.structure.hovered {
+  --fill: color-mix(in srgb, var(--c) 72%, #fffaf0);
+  --outline: var(--ink);
 }
 
-.est.em-hover:is(path, ellipse, circle, rect, polygon, polyline),
-.est.em-hover :is(path, ellipse, circle, rect, polygon, polyline) {
+.structure.hovered:is(path, ellipse, circle, rect, polygon, polyline),
+.structure.hovered :is(path, ellipse, circle, rect, polygon, polyline) {
   fill-opacity: 1;
   stroke-width: 1.25px;
 }
 
-/* Selecionada: tom escuro e contorno firme */
-.est.selecionada {
-  --preench: color-mix(in srgb, var(--c) 55%, #2a2019);
-  --contorno: var(--tinta);
+/* Selected: dark tone and firm outline */
+.structure.selected {
+  --fill: color-mix(in srgb, var(--c) 55%, #2a2019);
+  --outline: var(--ink);
 }
 
-.est.selecionada:is(path, ellipse, circle, rect, polygon, polyline),
-.est.selecionada :is(path, ellipse, circle, rect, polygon, polyline) {
+.structure.selected:is(path, ellipse, circle, rect, polygon, polyline),
+.structure.selected :is(path, ellipse, circle, rect, polygon, polyline) {
   fill-opacity: 1;
   stroke-width: 1.75px;
 }
 
-/* Com algo selecionado, o restante recua */
-.vista.com-selecao .est:not(.selecionada):not(.em-hover) {
+/* With something selected, the rest recedes */
+.view.has-selection .structure:not(.selected):not(.hovered) {
   opacity: 0.42;
 }
 
-/* Filtrado por sistema */
-.est.fora-do-filtro {
+/* Filtered out by system */
+.structure.filtered-out {
   opacity: 0.1;
   pointer-events: none;
 }
 
-/* ------------------------------ Painel ----------------------------- */
+/* ------------------------------ Panel ------------------------------ */
 
-.painel {
+.panel {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: var(--papel-3);
+  background: var(--paper-3);
   order: 2;
   outline: none;
 }
 
-.painel-vazio {
+.panel-empty {
   padding: 2rem 1.75rem;
 }
 
-.painel-vazio .marca-rotulo {
+.panel-empty .brand-label {
   margin-bottom: 0.5rem;
 }
 
-.painel-vazio h2 {
-  font-family: var(--serifa);
+.panel-empty h2 {
+  font-family: var(--serif);
   font-size: 1.625rem;
   font-weight: 600;
   line-height: 1.2;
   margin-bottom: 0.875rem;
 }
 
-.painel-vazio p {
-  color: var(--tinta-2);
+.panel-empty p {
+  color: var(--ink-2);
   margin-bottom: 0.875rem;
   max-width: 34rem;
 }
 
-.passos {
+.steps {
   list-style: none;
   margin-top: 1.5rem;
-  border-top: 1px solid var(--linha);
+  border-top: 1px solid var(--line);
 }
 
-.passos li {
+.steps li {
   display: grid;
   grid-template-columns: 2rem 1fr;
   gap: 0.5rem;
   padding: 0.75rem 0;
-  border-bottom: 1px solid var(--linha);
+  border-bottom: 1px solid var(--line);
   font-size: 0.9375rem;
-  color: var(--tinta-2);
+  color: var(--ink-2);
 }
 
-.passos .num {
+.steps .num {
   font-family: var(--mono);
   font-size: 0.75rem;
-  color: var(--acento);
+  color: var(--accent);
   padding-top: 0.125rem;
 }
 
-.painel-cabeca {
+.panel-head {
   padding: 1.375rem 1.75rem 0;
 }
 
-.sistema-tag {
+.system-tag {
   display: inline-flex;
   align-items: center;
   gap: 0.4375rem;
@@ -594,202 +594,202 @@ a {
   font-size: 0.6875rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--tinta-2);
+  color: var(--ink-2);
 }
 
-.painel-cabeca h2 {
+.panel-head h2 {
   margin-top: 0.4375rem;
-  font-family: var(--serifa);
+  font-family: var(--serif);
   font-size: 2rem;
   font-weight: 600;
   line-height: 1.12;
   letter-spacing: -0.01em;
 }
 
-.nome-en {
+.name-en {
   margin-top: 0.1875rem;
-  font-family: var(--serifa);
+  font-family: var(--serif);
   font-style: italic;
-  color: var(--tinta-3);
+  color: var(--ink-3);
 }
 
-.abas {
+.tabs {
   display: flex;
   gap: 1.5rem;
   margin: 1.125rem 1.75rem 0;
-  border-bottom: 1px solid var(--linha-forte);
+  border-bottom: 1px solid var(--line-strong);
 }
 
-.aba {
+.tab {
   position: relative;
   padding: 0.5rem 0 0.625rem;
   border: 0;
   background: transparent;
   cursor: pointer;
   font-size: 0.9375rem;
-  color: var(--tinta-3);
+  color: var(--ink-3);
   transition: color 0.18s ease;
 }
 
-.aba::after {
+.tab::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: -1px;
   height: 2px;
-  background: var(--acento);
+  background: var(--accent);
   transform: scaleX(0);
   transition: transform 0.2s ease;
 }
 
-.aba:hover {
-  color: var(--tinta);
+.tab:hover {
+  color: var(--ink);
 }
 
-.aba[aria-selected="true"] {
-  color: var(--tinta);
+.tab[aria-selected="true"] {
+  color: var(--ink);
   font-weight: 600;
 }
 
-.aba[aria-selected="true"]::after {
+.tab[aria-selected="true"]::after {
   transform: scaleX(1);
 }
 
-.conteudo-aba {
+.tab-content {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   padding: 1.25rem 1.75rem 2rem;
 }
 
-.conteudo-aba[hidden] {
+.tab-content[hidden] {
   display: none;
 }
 
-.resumo {
-  font-family: var(--serifa);
+.summary {
+  font-family: var(--serif);
   font-size: 1.125rem;
   line-height: 1.6;
   max-width: 38rem;
 }
 
-.termos {
+.terms {
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem;
   margin-top: 1.25rem;
 }
 
-.termo {
+.term {
   padding: 0.125rem 0.5rem;
-  border: 1px solid var(--linha-forte);
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   font-family: var(--mono);
   font-size: 0.75rem;
-  color: var(--tinta-2);
+  color: var(--ink-2);
 }
 
-.titulo-secao {
+.section-title {
   margin-bottom: 0.625rem;
   font-family: var(--mono);
   font-size: 0.6875rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--acento);
+  color: var(--accent);
 }
 
-.lista-texto {
+.text-list {
   list-style: none;
   max-width: 38rem;
 }
 
-.lista-texto li {
+.text-list li {
   position: relative;
   padding: 0.5rem 0 0.5rem 1.25rem;
-  border-bottom: 1px solid var(--linha);
+  border-bottom: 1px solid var(--line);
 }
 
-.lista-texto li:last-child {
+.text-list li:last-child {
   border-bottom: 0;
 }
 
-.lista-texto li::before {
+.text-list li::before {
   content: "";
   position: absolute;
   left: 0;
   top: 1.0625rem;
   width: 0.5rem;
   height: 1px;
-  background: var(--acento);
+  background: var(--accent);
 }
 
-.aviso-clinico {
+.clinical-notice {
   margin-top: 1.25rem;
   padding-top: 0.875rem;
-  border-top: 1px solid var(--linha);
+  border-top: 1px solid var(--line);
   font-size: 0.8125rem;
-  color: var(--tinta-3);
+  color: var(--ink-3);
   max-width: 38rem;
 }
 
-.tabela-dados {
+.data-table {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--mono);
   font-size: 0.8125rem;
 }
 
-.tabela-dados th,
-.tabela-dados td {
+.data-table th,
+.data-table td {
   padding: 0.5625rem 0;
-  border-bottom: 1px solid var(--linha);
+  border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: baseline;
 }
 
-.tabela-dados th {
+.data-table th {
   width: 48%;
   padding-right: 1rem;
   font-weight: 400;
-  color: var(--tinta-3);
+  color: var(--ink-3);
 }
 
-.tabela-dados td {
-  color: var(--tinta);
+.data-table td {
+  color: var(--ink);
 }
 
-.acao-vista {
+.view-action {
   margin-top: 1.25rem;
   padding: 0.5rem 0.875rem;
-  border: 1px solid var(--acento);
-  border-radius: var(--raio);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
   background: transparent;
   cursor: pointer;
   font-size: 0.875rem;
-  color: var(--acento);
+  color: var(--accent);
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-.acao-vista:hover {
-  background: var(--acento);
-  color: var(--papel-3);
+.view-action:hover {
+  background: var(--accent);
+  color: var(--paper-3);
 }
 
-/* ----------------------------- Créditos ---------------------------- */
+/* ----------------------------- Credits ----------------------------- */
 
-.creditos {
+.credits {
   padding: 0.625rem 1.5rem;
-  border-top: 1px solid var(--linha-forte);
+  border-top: 1px solid var(--line-strong);
   font-size: 0.75rem;
-  color: var(--tinta-3);
+  color: var(--ink-3);
 }
 
-.creditos a {
-  color: var(--tinta-2);
+.credits a {
+  color: var(--ink-2);
 }
 
-/* ------------------- Menos movimento, se preferido ----------------- */
+/* ------------------- Reduced motion, if preferred ----------------- */
 
 @media (prefers-reduced-motion: reduce) {
   *,
