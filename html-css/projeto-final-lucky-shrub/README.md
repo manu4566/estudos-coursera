@@ -9,15 +9,15 @@ Telefone, e-mail, endereço e preços das páginas são fictícios.
 | Arquivo | Conteúdo |
 |---|---|
 | `index.html` | Banner promocional e três seções de serviços |
-| `historia.html` | Nossa História |
-| `produtos.html` | Plantas do viveiro |
-| `contato.html` | Telefone, e-mail, endereço e horário |
+| `history.html` | Nossa História |
+| `products.html` | Plantas do viveiro |
+| `contact.html` | Telefone, e-mail, endereço e horário |
 
 Todas compartilham o mesmo `style.css`, cabeçalho, menu e rodapé.
 
 ## Estrutura
 
-Segue o wireframe do projeto ([imagens/wireframe.png](imagens/wireframe.png)):
+Segue o wireframe do projeto ([images/wireframe.png](images/wireframe.png)):
 logo, menu com 4 links, conteúdo e rodapé.
 
 | Parte | Elemento semântico | Layout |

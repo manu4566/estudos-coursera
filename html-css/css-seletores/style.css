@@ -1,40 +1,40 @@
-/* * : todos os elementos */
+/* * : all elements */
 * {
   font-family: Arial, sans-serif;
 }
 
-/* tag: todas as tags <b> */
+/* tag: every <b> tag */
 b {
   color: darkcyan;
 }
 
-/* .classe: elementos com class="label" */
+/* .class: elements with class="label" */
 .label {
   font-weight: bold;
 }
 
-/* descendente (espaço): h3 em qualquer nível dentro de div */
+/* descendant (space): h3 at any level inside a div */
 div h3 {
   text-decoration: underline;
 }
 
-/* > filho direto: só o h3 que está direto dentro da div */
+/* > direct child: only the h3 directly inside the div */
 div > h3 {
   color: crimson;
 }
 
-/* + irmão imediato: só o .low que vem logo depois de .label */
+/* + adjacent sibling: only the .low right after .label */
 .label + .low {
   background-color: gold;
 }
 
-/* ~ irmãos seguintes: todos os p depois de .label */
+/* ~ general sibling: every p after .label */
 .label ~ p {
   border-left: 4px solid seagreen;
   padding-left: 8px;
 }
 
-/* div ~ div: toda div que vem depois de outra div */
+/* div ~ div: every div that comes after another div */
 div ~ div {
   border: 2px dashed gray;
   padding: 10px;

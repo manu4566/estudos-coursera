@@ -1,12 +1,12 @@
-/* Paleta inspirada na natureza e nas cores do logo */
+/* Palette inspired by nature and the logo colors */
 :root {
-  --verde-escuro: #1b3a2b;   /* cabeçalho e rodapé */
-  --verde-folha: #2f6b4f;    /* menu e títulos */
-  --verde-claro: #dfe9d8;    /* seções de destaque */
-  --creme: #f6f2e9;          /* fundo da página */
-  --terracota: #b33434;      /* destaque (vermelho do logo) */
-  --logo-claro: #ebe7f0;     /* cor do logo branco */
-  --texto: #24312b;
+  --green-dark: #1b3a2b;   /* header and footer */
+  --green-leaf: #2f6b4f;    /* menu and headings */
+  --green-light: #dfe9d8;    /* highlighted sections */
+  --cream: #f6f2e9;          /* page background */
+  --terracotta: #b33434;      /* accent (red from the logo) */
+  --logo-light: #ebe7f0;     /* color of the white logo */
+  --text: #24312b;
 }
 
 * {
@@ -19,8 +19,8 @@ body {
   font-family: Arial, sans-serif;
   font-size: 1rem;
   line-height: 1.6;
-  color: var(--texto);
-  background-color: var(--creme);
+  color: var(--text);
+  background-color: var(--cream);
 }
 
 img {
@@ -28,13 +28,13 @@ img {
   display: block;
 }
 
-/* Cabeçalho */
-.cabecalho {
-  background-color: var(--verde-escuro);
+/* Header */
+.site-header {
+  background-color: var(--green-dark);
   padding: 1.5rem;
 }
 
-.cabecalho a {
+.site-header a {
   display: block;
   width: fit-content;
   margin: 0 auto;
@@ -44,9 +44,9 @@ img {
   height: 8rem;
 }
 
-/* Menu: Flexbox em linha, fixo no topo ao rolar */
+/* Menu: Flexbox in a row, fixed to the top when scrolling */
 .menu {
-  background-color: var(--verde-folha);
+  background-color: var(--green-leaf);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -71,11 +71,11 @@ img {
   transition: border-color 0.3s ease, color 0.3s ease;
 }
 
-/* Estado interativo: passar o mouse, focar com o teclado e página atual */
+/* Interactive state: hover, keyboard focus and current page */
 .menu a:hover,
 .menu a:focus,
 .menu a[aria-current="page"] {
-  border-bottom-color: var(--logo-claro);
+  border-bottom-color: var(--logo-light);
 }
 
 .menu a:focus-visible {
@@ -85,7 +85,7 @@ img {
 
 /* Banner */
 .banner {
-  background-color: var(--verde-folha);
+  background-color: var(--green-leaf);
   color: white;
   text-align: center;
   padding: 5rem 1.5rem;
@@ -104,19 +104,19 @@ img {
   font-size: 1.125rem;
 }
 
-/* Banner das páginas internas, mais baixo */
-.banner-pagina {
+/* Banner for inner pages, shorter */
+.banner-page {
   padding: 2.5rem 1.5rem;
 }
 
-.banner-pagina h1 {
+.banner-page h1 {
   margin-bottom: 0;
 }
 
-.botao {
+.button {
   display: inline-block;
   padding: 0.875rem 2rem;
-  background-color: var(--terracota);
+  background-color: var(--terracotta);
   color: white;
   text-decoration: none;
   font-weight: bold;
@@ -124,26 +124,26 @@ img {
   transition: background-color 0.3s ease, transform 0.3s ease;
 }
 
-.botao:hover,
-.botao:focus {
+.button:hover,
+.button:focus {
   background-color: #8f2828;
   transform: translateY(-0.125rem);
 }
 
-/* Seções */
-.secao {
+/* Sections */
+.section {
   padding: 4rem 1.5rem;
 }
 
-.secao h2 {
+.section h2 {
   text-align: center;
   font-size: 2rem;
-  color: var(--verde-escuro);
+  color: var(--green-dark);
   margin-bottom: 2rem;
 }
 
-/* Três colunas: Grid */
-.colunas {
+/* Three columns: Grid */
+.columns {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 2rem;
@@ -151,8 +151,8 @@ img {
   margin: 0 auto;
 }
 
-/* Cartão: levanta suavemente ao passar o mouse */
-.coluna {
+/* Card: lifts slightly on hover */
+.column {
   background-color: white;
   border-radius: 0.5rem;
   overflow: hidden;
@@ -160,79 +160,79 @@ img {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.coluna:hover {
+.column:hover {
   transform: translateY(-0.25rem);
   box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.15);
 }
 
-.coluna img {
+.column img {
   width: 100%;
   height: 13rem;
   object-fit: cover;
   margin-bottom: 1rem;
 }
 
-.coluna h2,
-.coluna h3 {
+.column h2,
+.column h3 {
   font-size: 1.375rem;
-  color: var(--verde-folha);
+  color: var(--green-leaf);
   text-align: left;
   margin: 0 1.25rem 0.5rem;
 }
 
-.coluna p {
+.column p {
   margin: 0 1.25rem 1.5rem;
 }
 
-/* Páginas internas: história e contato */
-.texto-historia,
-.contato {
+/* Inner pages: history and contact */
+.history-text,
+.contact {
   max-width: 42rem;
   margin: 0 auto;
 }
 
-.texto-historia p {
+.history-text p {
   margin-bottom: 1rem;
 }
 
-.contato {
+.contact {
   font-style: normal;
 }
 
-.contato p {
+.contact p {
   margin-bottom: 0.5rem;
 }
 
-.contato a {
-  color: var(--terracota);
+.contact a {
+  color: var(--terracotta);
   font-weight: bold;
 }
 
-/* Rodapé: duas colunas com Flexbox */
-.rodape {
+/* Footer: two columns with Flexbox */
+.site-footer {
   display: flex;
   align-items: center;
-  background-color: var(--verde-escuro);
-  color: var(--logo-claro);
+  background-color: var(--green-dark);
+  color: var(--logo-light);
   padding: 1.5rem;
 }
 
-.rodape-logo,
-.rodape-texto {
+.footer-logo,
+.footer-text {
   flex: 1;
 }
 
-.rodape-texto {
+.footer-text {
   text-align: right;
 }
 
-.logo-pequeno {
+.logo-small {
   height: 4.5rem;
 }
 
-/* Telas menores */
+/* Smaller screens */
 @media (max-width: 48rem) {
-  .colunas {
+  .columns {
     grid-template-columns: 1fr;
   }
 
@@ -245,18 +245,18 @@ img {
     font-size: 1.75rem;
   }
 
-  .rodape {
+  .site-footer {
     flex-direction: column;
     gap: 1rem;
     text-align: center;
   }
 
-  .rodape-texto {
+  .footer-text {
     text-align: center;
   }
 }
 
-/* Acessibilidade: respeita quem prefere menos movimento */
+/* Accessibility: respects users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

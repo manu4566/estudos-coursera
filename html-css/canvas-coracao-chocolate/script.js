@@ -1,120 +1,120 @@
-const canvas = document.getElementById("meuCanvas");
+const canvas = document.getElementById("myCanvas");
 const ctx = canvas.getContext("2d");
 
-// --- Coração (jogador) ---
-const tamanhoCoracao = 40;
-let x = canvas.width / 2;   // centro do coração
+// --- Heart (player) ---
+const heartSize = 40;
+let x = canvas.width / 2;   // center of the heart
 let y = canvas.height / 2;
-const velocidade = 4;
+const speed = 4;
 
 // --- Chocolate ---
-const chocoLargura = 30;
-const chocoAltura = 24;
-let chocoX = 0;             // canto superior esquerdo
-let chocoY = 0;
+const chocolateWidth = 30;
+const chocolateHeight = 24;
+let chocolateX = 0;         // top-left corner
+let chocolateY = 0;
 
-let pontos = 0;
+let score = 0;
 
-const teclas = {
+const keys = {
   ArrowLeft: false,
   ArrowRight: false,
   ArrowUp: false,
   ArrowDown: false,
 };
 
-document.addEventListener("keydown", (evento) => {
-  if (evento.key in teclas) {
-    teclas[evento.key] = true;
-    evento.preventDefault();
+document.addEventListener("keydown", (event) => {
+  if (event.key in keys) {
+    keys[event.key] = true;
+    event.preventDefault();
   }
 });
 
-document.addEventListener("keyup", (evento) => {
-  if (evento.key in teclas) {
-    teclas[evento.key] = false;
+document.addEventListener("keyup", (event) => {
+  if (event.key in keys) {
+    keys[event.key] = false;
   }
 });
 
-// sorteia uma nova posição para o chocolate dentro do canvas
-function novoChocolate() {
-  chocoX = Math.random() * (canvas.width - chocoLargura);
-  chocoY = Math.random() * (canvas.height - chocoAltura);
+// picks a new random position for the chocolate inside the canvas
+function newChocolate() {
+  chocolateX = Math.random() * (canvas.width - chocolateWidth);
+  chocolateY = Math.random() * (canvas.height - chocolateHeight);
 }
 
-// desenha um coração com curvas; (cx, cy) é o centro
-function desenharCoracao(cx, cy, tamanho) {
-  const topo = cy - tamanho / 2;
+// draws a heart with curves; (cx, cy) is the center
+function drawHeart(cx, cy, size) {
+  const top = cy - size / 2;
   ctx.beginPath();
-  ctx.moveTo(cx, topo + tamanho / 4);
-  ctx.bezierCurveTo(cx, topo, cx - tamanho / 2, topo, cx - tamanho / 2, topo + tamanho / 4);
-  ctx.bezierCurveTo(cx - tamanho / 2, topo + tamanho / 2, cx, topo + tamanho * 0.75, cx, topo + tamanho);
-  ctx.bezierCurveTo(cx, topo + tamanho * 0.75, cx + tamanho / 2, topo + tamanho / 2, cx + tamanho / 2, topo + tamanho / 4);
-  ctx.bezierCurveTo(cx + tamanho / 2, topo, cx, topo, cx, topo + tamanho / 4);
+  ctx.moveTo(cx, top + size / 4);
+  ctx.bezierCurveTo(cx, top, cx - size / 2, top, cx - size / 2, top + size / 4);
+  ctx.bezierCurveTo(cx - size / 2, top + size / 2, cx, top + size * 0.75, cx, top + size);
+  ctx.bezierCurveTo(cx, top + size * 0.75, cx + size / 2, top + size / 2, cx + size / 2, top + size / 4);
+  ctx.bezierCurveTo(cx + size / 2, top, cx, top, cx, top + size / 4);
   ctx.fillStyle = "crimson";
   ctx.fill();
 }
 
-// desenha um pedaço de chocolate com divisões
-function desenharChocolate() {
+// draws a chocolate bar with divisions
+function drawChocolate() {
   ctx.fillStyle = "#5a3825";
-  ctx.fillRect(chocoX, chocoY, chocoLargura, chocoAltura);
+  ctx.fillRect(chocolateX, chocolateY, chocolateWidth, chocolateHeight);
 
   ctx.strokeStyle = "#3b2314";
   ctx.lineWidth = 2;
-  ctx.strokeRect(chocoX, chocoY, chocoLargura, chocoAltura);
+  ctx.strokeRect(chocolateX, chocolateY, chocolateWidth, chocolateHeight);
 
-  // linhas que dividem em quadradinhos
+  // lines that split it into small squares
   ctx.beginPath();
-  ctx.moveTo(chocoX + chocoLargura / 2, chocoY);
-  ctx.lineTo(chocoX + chocoLargura / 2, chocoY + chocoAltura);
-  ctx.moveTo(chocoX, chocoY + chocoAltura / 2);
-  ctx.lineTo(chocoX + chocoLargura, chocoY + chocoAltura / 2);
+  ctx.moveTo(chocolateX + chocolateWidth / 2, chocolateY);
+  ctx.lineTo(chocolateX + chocolateWidth / 2, chocolateY + chocolateHeight);
+  ctx.moveTo(chocolateX, chocolateY + chocolateHeight / 2);
+  ctx.lineTo(chocolateX + chocolateWidth, chocolateY + chocolateHeight / 2);
   ctx.stroke();
 }
 
-// verifica se a caixa do coração encosta na caixa do chocolate
-function encostou() {
-  const metade = tamanhoCoracao / 2;
+// checks whether the heart's box touches the chocolate's box
+function hasCollided() {
+  const half = heartSize / 2;
   return (
-    x + metade > chocoX &&
-    x - metade < chocoX + chocoLargura &&
-    y + metade > chocoY &&
-    y - metade < chocoY + chocoAltura
+    x + half > chocolateX &&
+    x - half < chocolateX + chocolateWidth &&
+    y + half > chocolateY &&
+    y - half < chocolateY + chocolateHeight
   );
 }
 
-function atualizar() {
-  if (teclas.ArrowLeft)  x -= velocidade;
-  if (teclas.ArrowRight) x += velocidade;
-  if (teclas.ArrowUp)    y -= velocidade;
-  if (teclas.ArrowDown)  y += velocidade;
+function update() {
+  if (keys.ArrowLeft)  x -= speed;
+  if (keys.ArrowRight) x += speed;
+  if (keys.ArrowUp)    y -= speed;
+  if (keys.ArrowDown)  y += speed;
 
-  const metade = tamanhoCoracao / 2;
-  x = Math.max(metade, Math.min(canvas.width - metade, x));
-  y = Math.max(metade, Math.min(canvas.height - metade, y));
+  const half = heartSize / 2;
+  x = Math.max(half, Math.min(canvas.width - half, x));
+  y = Math.max(half, Math.min(canvas.height - half, y));
 
-  if (encostou()) {
-    pontos++;
-    novoChocolate();
+  if (hasCollided()) {
+    score++;
+    newChocolate();
   }
 }
 
-function desenhar() {
+function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  desenharChocolate();
-  desenharCoracao(x, y, tamanhoCoracao);
+  drawChocolate();
+  drawHeart(x, y, heartSize);
 
   ctx.fillStyle = "#222";
   ctx.font = "20px Arial";
-  ctx.fillText("Chocolates: " + pontos, 10, 25);
+  ctx.fillText("Chocolates: " + score, 10, 25);
 }
 
 function loop() {
-  atualizar();
-  desenhar();
+  update();
+  draw();
   requestAnimationFrame(loop);
 }
 
-novoChocolate();
+newChocolate();
 loop();

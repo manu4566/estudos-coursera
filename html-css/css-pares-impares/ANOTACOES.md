@@ -21,10 +21,10 @@ A contagem começa em **1**, e não em 0.
 ## Hover no pai, efeito no filho
 
 ```css
-.letras:hover p:nth-child(odd) { ... }
+.letters:hover p:nth-child(odd) { ... }
 ```
 
-Lê-se: "quando o mouse estiver sobre `.letras`, aplique o estilo nos `p`
+Lê-se: "quando o mouse estiver sobre `.letters`, aplique o estilo nos `p`
 ímpares que estão dentro dela". O `:hover` está no **pai**, então passar o mouse
 em qualquer lugar da área anima todos os filhos de uma vez.
 
@@ -42,7 +42,7 @@ mas na saída o elemento volta de uma vez, sem animar.
 - `:nth-child` conta **todos** os filhos do pai, de qualquer tag. Se o pai tem
   um `<h2>` e depois quatro `<p>`, o primeiro `<p>` é o 2º filho.
   Para contar só um tipo de tag, use `:nth-of-type`.
-- A especificidade soma: `.letras:hover p:nth-child(odd)` tem 1 classe + 2 pseudoclasses
+- A especificidade soma: `.letters:hover p:nth-child(odd)` tem 1 classe + 2 pseudoclasses
   + 1 elemento = 31.
 
 ## Como ver na prática
