@@ -7,9 +7,11 @@
     "build": "node build.js"
   },
   "dependencies": {
-    "@ebi-gene-expression-group/anatomogram": "^2.4.0"
+    "@ebi-gene-expression-group/anatomogram": "^2.4.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "svgo": "^4.1.0"
   }
 }

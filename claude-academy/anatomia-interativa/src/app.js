@@ -465,27 +465,15 @@
   function emptyPanel() {
     const box = el("div", "panel-empty");
     box.append(
-      el("p", "brand-label", "Como usar"),
+      el("p", "brand-label", "Nada selecionado"),
       el("h2", null, "Escolha uma estrutura para começar"),
       el(
         "p",
         null,
         "Cada região colorida da ilustração é uma estrutura anatômica real, identificada por um código da ontologia UBERON. Selecione uma para estudar sua função, os aspectos clínicos e dados de referência."
-      )
+      ),
+      el("p", "empty-tip", "Precisa de ajuda? Use o botão \"Como usar\" no topo.")
     );
-
-    const steps = el("ol", "steps");
-    [
-      "Passe o mouse sobre a ilustração para identificar as estruturas.",
-      "Clique para abrir o painel, com abas de resumo, função, clínica e dados.",
-      "Use o índice, a busca e os filtros por sistema. Eles funcionam com o teclado.",
-      "Troque para a vista do encéfalo para ver as regiões do cérebro em detalhe.",
-    ].forEach((text, i) => {
-      const li = document.createElement("li");
-      li.append(el("span", "num mono", String(i + 1).padStart(2, "0")), el("span", null, text));
-      steps.append(li);
-    });
-    box.append(steps);
 
     const total = Object.keys(instances).length;
     const count = el("p", "hint", `${total} estruturas catalogadas`);
@@ -560,6 +548,30 @@
     if (changed && withSound) Sound.tab(index);
   }
 
+  // Previous / next structure, in the order the index is showing right now.
+  function step(direction) {
+    const keys = [...listButtons.keys()];
+    if (!keys.length) return;
+    const at = keys.indexOf(state.selected);
+    const next = keys[(at + direction + keys.length) % keys.length];
+    select(next, "list");
+    // The panel was redrawn: put the focus back on the button just used.
+    $("#panel .panel-step")?.children[direction < 0 ? 0 : 1]?.focus();
+  }
+
+  function stepButtons() {
+    const box = el("div", "panel-step");
+    const previous = el("button", null, "Anterior");
+    const next = el("button", null, "Próxima");
+    previous.type = next.type = "button";
+    previous.setAttribute("aria-label", "Estrutura anterior do índice");
+    next.setAttribute("aria-label", "Próxima estrutura do índice");
+    previous.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    box.append(previous, next);
+    return box;
+  }
+
   function renderPanel() {
     const panel = $("#panel");
     panel.replaceChildren();
@@ -577,7 +589,9 @@
     const dot = el("span", "chip-dot");
     dot.style.setProperty("--c", system.color);
     tag.append(dot, document.createTextNode(system.name));
-    head.append(tag, el("h2", null, s.namePt), el("p", "name-en", s.nameEn));
+    const top = el("div", "panel-top");
+    top.append(tag, stepButtons());
+    head.append(top, el("h2", null, s.namePt), el("p", "name-en", s.nameEn));
     panel.append(head);
 
     const tabList = el("div", "tabs");
@@ -645,7 +659,7 @@
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && state.selected) clearSelection();
+      if (event.key === "Escape" && state.selected && !$("#help").open) clearSelection();
     });
   }
 
