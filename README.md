@@ -64,6 +64,7 @@ Anotações: [ANOTACOES.md](react/customizing-example/ANOTACOES.md)
 | Pasta | Conteúdo |
 |-------|----------|
 | [`claude-academy/anatomia-interativa`](claude-academy/anatomia-interativa) | Explorador interativo de anatomia humana, criado com apoio do Claude Code |
+| [`claude-academy/anatomia-react`](claude-academy/anatomia-react) | O mesmo atlas migrado para React + Vite, com o corpo inteiro em 3D (Three.js) |
 
 ## Sobre
 

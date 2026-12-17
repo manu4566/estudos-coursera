@@ -1,0 +1,80 @@
+/* ------------------------ Illustration (SVG) ------------------------- */
+
+/* Silhouette of the body and the brain */
+.view [id$="LAYER_OUTLINE"] path,
+.view [id$="LAYER_OUTLINE"] g {
+  fill: var(--silhouette);
+  stroke: var(--silhouette-line);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* License badge that comes inside the SVG (the credit is in the footer) */
+.view [id$="LAYER_OUTLINE"] a {
+  display: none;
+}
+
+/*
+  Structures: the original SVG comes with fill:none;stroke:none on everything.
+  JavaScript removes those inline styles and these rules apply the default
+  fill and outline before any other state.
+*/
+.structure {
+  --c: #a89580;
+  --fill: var(--c);
+  --outline: color-mix(in srgb, var(--c) 55%, #2a2019);
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+
+/* Some structures are the shape itself (<path class="structure">) and others
+   are groups with several shapes inside (<g class="structure">). Both cases
+   get the same style. */
+.structure:is(path, ellipse, circle, rect, polygon, polyline),
+.structure :is(path, ellipse, circle, rect, polygon, polyline) {
+  fill: var(--fill);
+  fill-opacity: 0.88;
+  stroke: var(--outline);
+  stroke-width: 0.75px;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.2s ease, fill-opacity 0.2s ease, stroke 0.2s ease;
+}
+
+.structure-alias {
+  cursor: pointer;
+}
+
+/* Hover: lighter, bold outline */
+.structure.hovered {
+  --fill: color-mix(in srgb, var(--c) 72%, #fffaf0);
+  --outline: var(--ink);
+}
+
+.structure.hovered:is(path, ellipse, circle, rect, polygon, polyline),
+.structure.hovered :is(path, ellipse, circle, rect, polygon, polyline) {
+  fill-opacity: 1;
+  stroke-width: 1.25px;
+}
+
+/* Selected: dark tone and firm outline */
+.structure.selected {
+  --fill: color-mix(in srgb, var(--c) 55%, #2a2019);
+  --outline: var(--ink);
+}
+
+.structure.selected:is(path, ellipse, circle, rect, polygon, polyline),
+.structure.selected :is(path, ellipse, circle, rect, polygon, polyline) {
+  fill-opacity: 1;
+  stroke-width: 1.75px;
+}
+
+/* With something selected, the rest recedes */
+.view.has-selection .structure:not(.selected):not(.hovered) {
+  opacity: 0.42;
+}
+
+/* Filtered out by system */
+.structure.filtered-out {
+  opacity: 0.1;
+  pointer-events: none;
+}

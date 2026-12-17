@@ -1,0 +1,37 @@
+/* ------------------------------ Layout ------------------------------ */
+
+/* The 2D and 3D screens are stacked in the same grid cell; only one is
+   visible. Both stay mounted, so the 3D camera and the loaded layers are kept. */
+.modes {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.layout {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.layout[data-active="false"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (min-width: 62rem) {
+  .layout {
+    grid-template-columns: 17.5rem minmax(0, 1fr) 27rem;
+  }
+}
+
+.loading-note {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  padding: 3rem;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}

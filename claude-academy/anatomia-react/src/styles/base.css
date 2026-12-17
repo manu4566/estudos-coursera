@@ -1,0 +1,103 @@
+/* ------------------------------------------------------------------
+   Anatomy Atlas: visual identity
+   Reference: printed medical atlas. Warm paper, brown ink,
+   a single terracotta accent. No glows, no neon, no emojis.
+------------------------------------------------------------------- */
+
+:root {
+  --paper: #f4eee3;
+  --paper-2: #ece3d3;
+  --paper-3: #fbf8f1;
+  --ink: #2a2019;
+  --ink-2: #5c4c3e;
+  --ink-3: #6f6050;
+  --line: #d9ccb6;
+  --line-strong: #bfae93;
+  --accent: #8f3b24;
+  --accent-dark: #6d2a18;
+
+  --silhouette: #e6dac6;
+  --silhouette-line: #bba988;
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --radius: 0.25rem;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 100%;
+}
+
+body {
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink);
+  background-color: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--accent);
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.5rem 0.75rem;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------------------------- Layout ---------------------------- */
+
+.app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 100vh;
+}
+
+@media (min-width: 62rem) {
+  .app {
+    height: 100vh;
+  }
+}

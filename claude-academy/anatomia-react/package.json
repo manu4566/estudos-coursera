@@ -1,0 +1,31 @@
+{
+  "name": "anatomia-react",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Atlas de anatomia interativo em React, com vistas 2D e modelo 3D.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "prepare:svg": "node tools/prepare-svg.mjs",
+    "prepare:models": "node tools/extract-models.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "meshoptimizer": "^1.0.0",
+    "oxlint": "^1.97.0",
+    "puppeteer-core": "^24.0.0",
+    "svgo": "^4.1.0",
+    "vite": "^8.4.3",
+    "vitest": "^4.0.0"
+  }
+}

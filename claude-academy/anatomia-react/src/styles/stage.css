@@ -1,0 +1,88 @@
+/* ------------------------------ Stage ------------------------------ */
+
+.stage {
+  position: relative;
+  min-height: 28rem;
+  background: var(--paper-2);
+  border-right: 1px solid var(--line);
+  overflow: hidden;
+  order: 1;
+}
+
+@media (min-width: 62rem) {
+  .stage {
+    order: 0;
+    min-height: 0;
+  }
+}
+
+.view {
+  position: absolute;
+  inset: 2rem 1.5rem 3rem;
+}
+
+.view[hidden] {
+  display: none;
+}
+
+.view svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hint {
+  position: absolute;
+  left: 1.25rem;
+  bottom: 0.875rem;
+  right: 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.tooltip-box {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.4375rem 0.625rem 0.5rem;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.tooltip-box[hidden] {
+  display: none;
+}
+
+.tooltip-name {
+  font-family: var(--serif);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.tooltip-system {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d9c9b0;
+}
+
+/* Layer over the illustration for the hint and the tooltip (it never blocks clicks). */
+.stage-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.view[data-active="false"] {
+  visibility: hidden;
+  pointer-events: none;
+}

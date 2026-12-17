@@ -1,0 +1,71 @@
+.help-btn {
+  padding: 0.4375rem 0.875rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  transition: background-color 0.18s ease;
+}
+
+.help-btn:hover,
+.help-btn[aria-expanded="true"] {
+  background: var(--paper-2);
+}
+
+#help {
+  /* The global reset zeroes margins, which is what centers a modal dialog. */
+  margin: auto;
+  width: min(34rem, calc(100vw - 2rem));
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper-3);
+  color: var(--ink);
+  box-shadow: 0 1.5rem 3rem rgba(42, 32, 25, 0.22);
+}
+
+#help::backdrop {
+  background: rgba(42, 32, 25, 0.38);
+}
+
+.help-card {
+  padding: 1.5rem 1.75rem 1.5rem;
+}
+
+.help-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.help-head h2 {
+  margin-top: 0.25rem;
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.help-close {
+  padding: 0.3125rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.help-close:hover {
+  background: var(--paper-2);
+}
+
+.help-keys {
+  margin-top: 1.125rem;
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}

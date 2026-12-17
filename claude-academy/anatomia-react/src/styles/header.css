@@ -1,0 +1,101 @@
+/* ------------------------------ Top bar ------------------------------ */
+
+.topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.5rem 0.875rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.brand-label {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.brand h1 {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--paper-3);
+}
+
+.segmented button {
+  padding: 0.4375rem 1rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--line-strong);
+}
+
+.segmented button:hover {
+  background: var(--paper-2);
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.sound {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.4375rem 0.875rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper-3);
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  transition: background-color 0.18s ease;
+}
+
+.sound:hover {
+  background: var(--paper-2);
+}
+
+.sound-state {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+
+.sound[aria-pressed="false"] .sound-state {
+  color: var(--ink-3);
+}
+
+/* ------------------------ Header, help, panel nav ------------------------ */
+
+/* Fixed width, so "ligado/desligado" does not push the buttons next to it. */
+.sound {
+  min-width: 8.75rem;
+  justify-content: center;
+}

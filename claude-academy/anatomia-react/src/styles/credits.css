@@ -1,0 +1,22 @@
+/* ----------------------------- Credits ----------------------------- */
+
+.credits {
+  padding: 0.625rem 1.5rem;
+  border-top: 1px solid var(--line-strong);
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.credits a {
+  color: var(--ink-2);
+}
+
+/* ------------------- Reduced motion, if preferred ----------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
